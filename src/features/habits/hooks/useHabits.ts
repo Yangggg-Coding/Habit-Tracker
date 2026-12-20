@@ -51,19 +51,21 @@ export function useHabits() {
       currentHabits.map((habit) => {
         if (habit.id !== id) {
           return habit;
-        } 
+        }
 
         const isCompleted = habit.completedDates.includes(date);
         return {
           ...habit,
           completedDates: isCompleted
-            ? habit.completedDates.filter((completedDate) => completedDate !== date)
+            ? habit.completedDates.filter(
+                (completedDate) => completedDate !== date,
+              )
             : [...habit.completedDates, date],
         };
       }),
     );
   }
- return {
+  return {
     habits,
     addHabit,
     updateHabit,
