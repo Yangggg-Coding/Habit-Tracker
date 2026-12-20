@@ -1,35 +1,77 @@
-import "./App.css";
+
+import AddHabitForm from "./features/habits/components/AddHabitForm";
 import { useHabits } from "./features/habits/hooks/useHabits";
-import { getTodayDate } from "./utils/date";
 
 function App() {
-  const { habits, addHabit, updateHabit, deleteHabit, toggleHabitCompletion } =
-    useHabits();
+  const {
+    habits,
+    addHabit,
+    toggleHabitCompletion,
+    deleteHabit,
+  } = useHabits();
+
   return (
-    <main>
-      <h1>My habit Tracker</h1>
+    <main className="min-h-screen bg-gray-50 p-6">
+      <div className="mx-auto max-w-3xl space-y-6">
 
-      <button onClick={() => addHabit("Read Book")}>Add Habit</button>
+        <header>
+          <h1 className="text-3xl font-bold">
+            Habit Tracker
+          </h1>
 
-      {habits.map((habit) => (
-        <div key={habit.id}>
-          <h2>{habit.name}</h2>
-          <button onClick={() => toggleHabitCompletion(habit.id)}>
-            Complete / Undo
-          </button>
-
-          <button onClick={() => updateHabit(habit.id, " Study React")}>
-            Edit
-          </button>
-
-          <button onClick={() => deleteHabit(habit.id)}>Delete</button>
-          <p>
-            {habit.completedDates.includes(getTodayDate())
-              ? "Completed today"
-              : "Not completed today"}
+          <p className="mt-2 text-gray-500">
+            Build better habits every day.
           </p>
-        </div>
-      ))}
+        </header>
+
+        <AddHabitForm onAdd={addHabit} />
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">
+            My Habits ({habits.length})
+          </h2>
+
+          {habits.length === 0 ? (
+            <p className="text-gray-500">
+              No habits yet. Add your first habit!
+            </p>
+          ) : (
+            habits.map((habit) => (
+              <div
+                key={habit.id}
+                className="flex items-center justify-between rounded-xl border bg-white p-4"
+              >
+                <span>{habit.name}</span>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() =>
+                      toggleHabitCompletion(habit.id)
+                    }
+                    className="text-sm font-medium text-blue-600"
+                  >
+                    {habit.completedDates.includes(
+                      new Date().getFullYear() + "-" +
+                      String(new Date().getMonth() + 1).padStart(2, "0") + "-" +
+                      String(new Date().getDate()).padStart(2, "0")
+                    )
+                      ? "Undo"
+                      : "Complete"}
+                  </button>
+
+                  <button
+                    onClick={() => deleteHabit(habit.id)}
+                    className="text-sm font-medium text-red-500"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </section>
+
+      </div>
     </main>
   );
 }
