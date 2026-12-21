@@ -24,19 +24,20 @@ export default function HabitList({
   const [habitToRemove, setHabitToRemove] = useState<Habit | null>(null);
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [editedName, setEditedName] = useState("");
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = today.getMonth();
+  const [viewedMonth, setViewedMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const year = viewedMonth.getFullYear();
+  const month = viewedMonth.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const dates = Array.from(
     { length: daysInMonth },
     (_, index) => new Date(year, month, index + 1),
   );
   const dateColumns = `repeat(${daysInMonth}, minmax(0, 1fr))`;
-  const monthLabel = today.toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
+  const viewedMonthValue = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const todayKey = dateKey(new Date());
 
   function saveEdit(id: string) {
     const name = editedName.trim();
@@ -49,11 +50,52 @@ export default function HabitList({
 
   return (
     <div className="overflow-x-auto pt-1.75">
+      <div className="mb-1.5 flex min-w-235 items-center justify-end gap-1.5">
+        <button
+          className="cursor-pointer border border-habit-check-border bg-[#173344] px-2 py-1 text-caption text-[#b8d5e1]"
+          type="button"
+          aria-label="Previous month"
+          onClick={() =>
+            setViewedMonth(
+              (current) =>
+                new Date(current.getFullYear(), current.getMonth() - 1, 1),
+            )
+          }
+        >
+          &lt;
+        </button>
+        <input
+          className="border border-habit-check-border bg-[#091018] px-2 py-1 text-caption text-[#d7e3ed] outline-none"
+          type="month"
+          aria-label="Choose month to view"
+          value={viewedMonthValue}
+          onChange={(event) => {
+            const [selectedYear, selectedMonth] = event.target.value
+              .split("-")
+              .map(Number);
+            if (selectedYear && selectedMonth) {
+              setViewedMonth(new Date(selectedYear, selectedMonth - 1, 1));
+            }
+          }}
+        />
+        <button
+          className="cursor-pointer border border-habit-check-border bg-[#173344] px-2 py-1 text-caption text-[#b8d5e1]"
+          type="button"
+          aria-label="Next month"
+          onClick={() =>
+            setViewedMonth(
+              (current) =>
+                new Date(current.getFullYear(), current.getMonth() + 1, 1),
+            )
+          }
+        >
+          &gt;
+        </button>
+      </div>
       <div className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-habit-grid text-caption tracking-[1.1px] text-habit-dim">
         <div className="pl-1.75">HABIT</div>
         <div className="pl-1.75">GOAL</div>
-        <div className="grid grid-cols-[54px_1fr] items-center pr-1">
-          <span>{monthLabel}</span>
+        <div className="grid grid-cols-1 items-center pr-1">
           <div
             className="grid items-center text-center"
             style={{ gridTemplateColumns: dateColumns }}
@@ -161,15 +203,21 @@ export default function HabitList({
             {dates.map((date) => {
               const key = dateKey(date);
               const isCompleted = habit.completedDates.includes(key);
+              const isFutureDate = key > todayKey;
 
               return (
                 <button
                   type="button"
                   key={key}
-                  className={`grid h-3 w-3 place-items-center justify-self-center rounded-xs border p-0 text-[9px] leading-2.5 cursor-pointer ${
+                  disabled={isFutureDate}
+                  className={`grid h-3 w-3 place-items-center justify-self-center rounded-xs border p-0 text-[9px] leading-2.5 ${
                     isCompleted
                       ? "border-habit-cyan-bright bg-habit-cyan-fill text-habit-cyan-light shadow-check"
                       : "border-habit-check-border bg-habit-check text-[#061018]"
+                  } ${
+                    isFutureDate
+                      ? "cursor-not-allowed opacity-35"
+                      : "cursor-pointer"
                   }`}
                   aria-label={`${habit.name} ${date.toLocaleDateString()}`}
                   onClick={() => onToggleHabit(habit.id, key)}
