@@ -26,14 +26,14 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
 
   return (
     <div className="overflow-x-auto pt-[7px]">
-      <div className="grid h-[30px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-[#172638] text-[7px] tracking-[1.4px] text-[#53687a]">
+      <div className="grid h-[30px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-habit-grid text-[7px] tracking-[1.4px] text-habit-dim">
         <div className="pl-[7px]">HABIT</div>
         <div className="pl-[7px]">GOAL</div>
         <div className="grid grid-cols-[54px_1fr] items-center pr-[4px]">
           <span>{monthLabel}</span>
           <div className="grid grid-cols-[repeat(30,minmax(0,1fr))] items-center text-center">
             {dates.map((date) => (
-              <b className="text-[6px] font-normal text-[#52687a]" key={dateKey(date)}>{date.getDate()}</b>
+              <b className="text-[6px] font-normal text-habit-dim" key={dateKey(date)}>{date.getDate()}</b>
             ))}
           </div>
         </div>
@@ -64,8 +64,8 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
                   key={key}
                   className={`grid h-[10px] w-[10px] place-items-center justify-self-center rounded-[2px] border p-0 text-[7px] leading-[8px] cursor-pointer ${
                     isCompleted
-                      ? "border-[#48aaca] bg-[#2e7991] text-[#bfe6ef] shadow-[0_0_7px_rgba(69,174,207,0.38)]"
-                      : "border-[#274d64] bg-[#0b1721] text-[#061018]"
+                      ? "border-habit-cyan-bright bg-habit-cyan-fill text-habit-cyan-light shadow-check"
+                      : "border-habit-check-border bg-habit-check text-[#061018]"
                   }`}
                   aria-label={`${habit.name} ${date.toLocaleDateString()}`}
                   onClick={() => {

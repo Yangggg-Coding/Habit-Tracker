@@ -33,8 +33,8 @@ export default function HabitTerminal({
   }
 
   return (
-    <section className="overflow-hidden border border-[#1b2c3d] bg-[rgba(9,15,23,0.76)] shadow-[0_18px_38px_rgba(0,0,0,0.18)]" aria-label="Habit dashboard">
-      <div className="relative flex h-[23px] items-center border-b border-[#1a2a3a] bg-[rgba(13,22,32,0.86)]">
+    <section className="overflow-hidden border border-habit-border bg-habit-panel/76 shadow-terminal" aria-label="Habit dashboard">
+      <div className="relative flex h-[23px] items-center border-b border-habit-grid bg-habit-panel-soft/86">
         <div className="flex pl-[12px]" aria-hidden="true">
           <i className="h-[7px] w-[7px] rounded-full bg-[#d25c53] shadow-[13px_0_#c9a24b,26px_0_#4c9b6d]" />
         </div>
@@ -59,11 +59,11 @@ export default function HabitTerminal({
           ))}
         </div>
 
-        <div className="grid h-[86px] grid-cols-2 items-start border-b border-[#172638] px-[4px] pb-[5px] pt-[3px] md:h-[62px] md:grid-cols-4">
-          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-[#4f6577]">DAILY TIME</small><strong className="text-[14px] leading-none tracking-[0.5px] text-[#4eb8d9]">84%</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-[#4f6577]">AVG WEEK</small><strong className="text-[14px] leading-none tracking-[0.5px] text-[#4eb8d9]">🔥 7</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-[#4f6577]">GOALS THIS MONTH</small><strong className="text-[14px] leading-none tracking-[0.5px] text-[#4eb8d9]">291</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-[#4f6577]">ACTIVE HABITS</small><strong className="text-[14px] leading-none tracking-[0.5px] text-[#4eb8d9]">{habits.length}</strong></div>
+        <div className="grid h-[86px] grid-cols-2 items-start border-b border-habit-grid px-[4px] pb-[5px] pt-[3px] md:h-[62px] md:grid-cols-4">
+          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-habit-dim">DAILY TIME</small><strong className="text-[14px] leading-none tracking-[0.5px] text-habit-cyan">84%</strong></div>
+          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-habit-dim">AVG WEEK</small><strong className="text-[14px] leading-none tracking-[0.5px] text-habit-cyan">🔥 7</strong></div>
+          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-habit-dim">GOALS THIS MONTH</small><strong className="text-[14px] leading-none tracking-[0.5px] text-habit-cyan">291</strong></div>
+          <div className="flex min-w-0 flex-col"><small className="mb-[8px] text-[7px] tracking-[1.6px] text-habit-dim">ACTIVE HABITS</small><strong className="text-[14px] leading-none tracking-[0.5px] text-habit-cyan">{habits.length}</strong></div>
         </div>
 
         <HabitList habits={habits} onToggleHabit={onToggleHabit} />

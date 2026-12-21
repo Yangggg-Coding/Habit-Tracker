@@ -30,7 +30,7 @@ export default function DashboardPage() {
         }));
 
   return (
-    <main className="min-h-screen overflow-x-hidden [background:linear-gradient(rgba(32,57,76,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(32,57,76,0.09)_1px,transparent_1px),radial-gradient(circle_at_48%_34%,#111b28_0,#0b111a_48%,#080d14_100%)] [background-size:60px_60px,60px_60px,auto] px-[10px] py-[18px] font-[Courier_New,Courier,monospace] text-[#c2d0df] md:px-[34px] md:py-[31px]">
+    <main className="min-h-screen overflow-x-hidden bg-habit-canvas bg-[size:60px_60px,60px_60px,auto] px-[10px] py-[18px] font-ui text-habit-ink md:px-[34px] md:py-[31px]">
       <div className="mx-auto w-full max-w-[1372px]">
         <HabitHeader />
         <HabitTerminal

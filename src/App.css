@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-ui: "Courier New", Courier, monospace;
+
+  --color-habit-shell: #080d14;
+  --color-habit-panel: #090f17;
+  --color-habit-panel-soft: #0d161f;
+  --color-habit-grid: #172638;
+  --color-habit-border: #1b2c3d;
+  --color-habit-control: #1a2633;
+  --color-habit-ink: #c2d0df;
+  --color-habit-heading: #e6edf4;
+  --color-habit-muted: #71879a;
+  --color-habit-dim: #52687a;
+  --color-habit-cyan: #4dbee4;
+  --color-habit-cyan-bright: #48aaca;
+  --color-habit-cyan-fill: #2e7991;
+  --color-habit-cyan-light: #bfe6ef;
+  --color-habit-check-border: #274d64;
+  --color-habit-check: #0b1721;
+
+  --shadow-terminal: 0 18px 38px rgba(0, 0, 0, 0.18);
+  --shadow-brand: 0 0 12px rgba(42, 190, 218, 0.22);
+  --shadow-check: 0 0 7px rgba(69, 174, 207, 0.38);
+
+  --background-image-habit-canvas:
+    linear-gradient(rgba(32, 57, 76, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(32, 57, 76, 0.09) 1px, transparent 1px),
+    radial-gradient(circle at 48% 34%, #111b28 0, #0b111a 48%, #080d14 100%);
+}
