@@ -2,6 +2,13 @@ import { useState } from "react";
 import type { Habit } from "../features/habits/types/habit";
 import HabitList from "../features/habits/components/HabitList";
 
+function dateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 interface HabitTerminalProps {
   habits: Habit[];
   activeRange: string;
@@ -24,6 +31,41 @@ export default function HabitTerminal({
   onToggleHabit,
 }: HabitTerminalProps) {
   const [newHabitName, setNewHabitName] = useState("");
+  const today = new Date();
+  const todayKey = dateKey(today);
+  const monthKey = todayKey.slice(0, 7);
+  const todayCompletions = habits.filter((habit) =>
+    habit.completedDates.includes(todayKey),
+  ).length;
+  const dailyCompletion = habits.length
+    ? Math.round((todayCompletions / habits.length) * 100)
+    : 0;
+  let weeklyCompletions = 0;
+  let weeklyHabitDays = 0;
+
+  for (let daysAgo = 0; daysAgo < 7; daysAgo += 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - daysAgo);
+    const key = dateKey(date);
+    const eligibleHabits = habits.filter(
+      (habit) => !habit.createdAt || habit.createdAt <= key,
+    );
+
+    weeklyCompletions += eligibleHabits.filter((habit) =>
+      habit.completedDates.includes(key),
+    ).length;
+    weeklyHabitDays += eligibleHabits.length;
+  }
+
+  const weeklyAverage = weeklyHabitDays
+    ? Math.round((weeklyCompletions / weeklyHabitDays) * 100)
+    : 0;
+  const monthlyCompletions = habits.reduce(
+    (total, habit) =>
+      total +
+      habit.completedDates.filter((date) => date.startsWith(monthKey)).length,
+    0,
+  );
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -73,26 +115,26 @@ export default function HabitTerminal({
         <div className="grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
           <div className="flex min-w-0 flex-col">
             <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
-              DAILY TIME
+              COMPLETED TODAY
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              0%
+              {dailyCompletion}%
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
             <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
-              AVG WEEK
+              7-DAY AVERAGE
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              0
+              {weeklyAverage}%
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
             <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
-              GOALS THIS MONTH
+              COMPLETIONS THIS MONTH
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              0
+              {monthlyCompletions}
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
