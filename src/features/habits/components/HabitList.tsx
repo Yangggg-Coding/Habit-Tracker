@@ -33,18 +33,30 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
           <span>{monthLabel}</span>
           <div className="grid grid-cols-30 items-center text-center">
             {dates.map((date) => (
-              <b className="text-[9px] font-normal tracking-normal text-habit-dim" key={dateKey(date)}>{date.getDate()}</b>
+              <b
+                className="text-[9px] font-normal tracking-normal text-habit-dim"
+                key={dateKey(date)}
+              >
+                {date.getDate()}
+              </b>
             ))}
           </div>
         </div>
       </div>
 
       {habits.map((habit, habitIndex) => (
-        <div className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]" key={habit.id}>
-          <button className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-1.75 text-left text-cell text-[#c7d1dc] cursor-pointer" type="button" title="Select habit">
+        <div
+          className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
+          key={habit.id}
+        >
+          <button
+            className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-1.75 text-left text-cell text-[#c7d1dc] cursor-pointer"
+            type="button"
+            title="Select habit"
+          >
             {habit.name}
           </button>
-          <span className="pl-1.75 text-caption tracking-[0.5px] text-[#52687a]">
+          <span className="pl-1.75 text-caption tracking-[0.5px] text-habit-dim">
             {habitIndex === 0 ? "10m" : habitIndex === 3 ? "1L" : "30m"}
           </span>
           <div className="grid h-full grid-cols-30 items-center pr-1">
@@ -52,7 +64,8 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
               const key = dateKey(date);
               const sampleCompletion =
                 habit.id.startsWith("sample-") &&
-                (dateIndex + habitIndex * 2) % (habitIndex === 5 ? 4 : 3) !== 0 &&
+                (dateIndex + habitIndex * 2) % (habitIndex === 5 ? 4 : 3) !==
+                  0 &&
                 dateIndex >= 3;
               const isCompleted = habit.id.startsWith("sample-")
                 ? sampleCompletion

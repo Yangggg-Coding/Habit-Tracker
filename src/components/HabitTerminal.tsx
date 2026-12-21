@@ -33,23 +33,32 @@ export default function HabitTerminal({
   }
 
   return (
-    <section className="overflow-hidden border border-habit-border bg-habit-panel/76 shadow-terminal" aria-label="Habit dashboard">
+    <section
+      className="overflow-hidden border border-habit-border bg-habit-panel/76 shadow-terminal"
+      aria-label="Habit dashboard"
+    >
       <div className="relative flex h-5.75 items-center border-b border-habit-grid bg-habit-panel-soft/86">
         <div className="flex pl-3" aria-hidden="true">
           <i className="h-1.75 w-1.75 rounded-full bg-[#d25c53] shadow-[13px_0_#c9a24b,26px_0_#4c9b6d]" />
         </div>
-        <span className="absolute left-22.5 text-caption tracking-[1.4px] text-[#52687a]">HABIT TRACKER</span>
+        <span className="absolute left-22.5 text-caption tracking-[1.4px] text-habit-dim">
+          HABIT TRACKER
+        </span>
       </div>
 
       <div className="px-3.25 pb-2.5 pt-2.75">
-        <div className="mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-[#172638]" role="tablist" aria-label="Tracking range">
+        <div
+          className="mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-habit-grid"
+          role="tablist"
+          aria-label="Tracking range"
+        >
           {["Welcome", "Daily", "Monthly", "Trends", "Print"].map((range) => (
             <button
               key={range}
               className={`h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 text-meta ${
                 activeRange === range
-                  ? "bg-[#1a2633] text-[#cedaea]"
-                  : "bg-transparent text-[#71879a]"
+                  ? "bg-habit-control text-[#cedaea]"
+                  : "bg-transparent text-habit-muted"
               }`}
               onClick={() => onRangeChange(range)}
               type="button"
@@ -60,26 +69,68 @@ export default function HabitTerminal({
         </div>
 
         <div className="grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
-          <div className="flex min-w-0 flex-col"><small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">DAILY TIME</small><strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">84%</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">AVG WEEK</small><strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">🔥 7</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">GOALS THIS MONTH</small><strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">291</strong></div>
-          <div className="flex min-w-0 flex-col"><small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">ACTIVE HABITS</small><strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">{habits.length}</strong></div>
+          <div className="flex min-w-0 flex-col">
+            <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
+              DAILY TIME
+            </small>
+            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+              84%
+            </strong>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+              AVG WEEK
+            </small>
+            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+              🔥 7
+            </strong>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+              GOALS THIS MONTH
+            </small>
+            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+              291
+            </strong>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+              ACTIVE HABITS
+            </small>
+            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+              {habits.length}
+            </strong>
+          </div>
         </div>
 
         <HabitList habits={habits} onToggleHabit={onToggleHabit} />
 
         {showAddForm && (
-          <form className="mt-2 flex gap-1.5 border border-[#1d3546] bg-[#0c151e] p-1.5" onSubmit={handleSubmit}>
+          <form
+            className="mt-2 flex gap-1.5 border border-[#1d3546] bg-[#0c151e] p-1.5"
+            onSubmit={handleSubmit}
+          >
             <input
               autoFocus
-              className="min-w-40 flex-1 rounded-xs border border-[#274d64] bg-[#091018] px-2.5 py-2 text-meta text-[#d7e3ed] outline-none"
+              className="min-w-40 flex-1 rounded-xs border border-habit-check-border bg-[#091018] px-2.5 py-2 text-meta text-[#d7e3ed] outline-none"
               value={newHabitName}
               onChange={(event) => setNewHabitName(event.target.value)}
               placeholder="New habit name"
               maxLength={50}
             />
-            <button type="submit" className="cursor-pointer border border-[#274d64] bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]">Add</button>
-            <button type="button" className="cursor-pointer border border-[#274d64] bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]" onClick={() => onAddFormChange(false)}>Cancel</button>
+            <button
+              type="submit"
+              className="cursor-pointer border border-habit-check-border bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]"
+            >
+              Add
+            </button>
+            <button
+              type="button"
+              className="cursor-pointer border border-habit-check-border bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]"
+              onClick={() => onAddFormChange(false)}
+            >
+              Cancel
+            </button>
           </form>
         )}
       </div>
