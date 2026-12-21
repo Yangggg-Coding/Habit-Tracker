@@ -44,7 +44,7 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
         </div>
       </div>
 
-      {habits.map((habit, habitIndex) => (
+      {habits.map((habit) => (
         <div
           className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
           key={habit.id}
@@ -57,19 +57,12 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
             {habit.name}
           </button>
           <span className="pl-1.75 text-caption tracking-[0.5px] text-habit-dim">
-            {habitIndex === 0 ? "10m" : habitIndex === 3 ? "1L" : "30m"}
+            DAILY
           </span>
           <div className="grid h-full grid-cols-30 items-center pr-1">
-            {dates.map((date, dateIndex) => {
+            {dates.map((date) => {
               const key = dateKey(date);
-              const sampleCompletion =
-                habit.id.startsWith("sample-") &&
-                (dateIndex + habitIndex * 2) % (habitIndex === 5 ? 4 : 3) !==
-                  0 &&
-                dateIndex >= 3;
-              const isCompleted = habit.id.startsWith("sample-")
-                ? sampleCompletion
-                : habit.completedDates.includes(key);
+              const isCompleted = habit.completedDates.includes(key);
 
               return (
                 <button
@@ -81,11 +74,7 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
                       : "border-habit-check-border bg-habit-check text-[#061018]"
                   }`}
                   aria-label={`${habit.name} ${date.toLocaleDateString()}`}
-                  onClick={() => {
-                    if (!habit.id.startsWith("sample-")) {
-                      onToggleHabit(habit.id, key);
-                    }
-                  }}
+                  onClick={() => onToggleHabit(habit.id, key)}
                 >
                   {isCompleted ? "✓" : ""}
                 </button>

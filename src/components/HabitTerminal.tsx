@@ -74,7 +74,7 @@ export default function HabitTerminal({
               DAILY TIME
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              84%
+              0%
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
@@ -82,7 +82,7 @@ export default function HabitTerminal({
               AVG WEEK
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              🔥 7
+              0
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
@@ -90,7 +90,7 @@ export default function HabitTerminal({
               GOALS THIS MONTH
             </small>
             <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              291
+              0
             </strong>
           </div>
           <div className="flex min-w-0 flex-col">
