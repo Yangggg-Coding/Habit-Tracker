@@ -30,8 +30,8 @@ export default function DashboardPage() {
         }));
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-habit-canvas bg-[size:60px_60px,60px_60px,auto] px-[10px] py-[18px] font-ui text-habit-ink md:px-[34px] md:py-[31px]">
-      <div className="mx-auto w-full max-w-[1372px]">
+    <main className="min-h-screen overflow-x-hidden bg-habit-canvas bg-size[60px_60px,60px_60px,auto] px-2.5 py-4.5font-ui text-habit-ink md:px-8.5 md:py-7.75">
+      <div className="mx-auto w-full max-w-343">
         <HabitHeader />
         <HabitTerminal
           habits={displayHabits}
