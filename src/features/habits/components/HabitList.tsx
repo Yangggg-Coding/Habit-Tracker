@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Habit } from "../types/habit";
 
 interface HabitListProps {
@@ -18,6 +19,7 @@ export default function HabitList({
   onDeleteHabit,
   onToggleHabit,
 }: HabitListProps) {
+  const [habitToRemove, setHabitToRemove] = useState<Habit | null>(null);
   const today = new Date();
   const dates = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(today);
@@ -63,7 +65,7 @@ export default function HabitList({
               type="button"
               title={`Remove ${habit.name}`}
               aria-label={`Remove ${habit.name}`}
-              onClick={() => onDeleteHabit(habit.id)}
+              onClick={() => setHabitToRemove(habit)}
             >
               ×
             </button>
@@ -95,6 +97,54 @@ export default function HabitList({
           </div>
         </div>
       ))}
+
+      {habitToRemove && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-[#061018]/75 px-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setHabitToRemove(null);
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-sm border border-habit-border bg-habit-panel p-4 shadow-terminal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="remove-habit-title"
+          >
+            <h2
+              id="remove-habit-title"
+              className="m-0 text-cell text-[#d7e3ed]"
+            >
+              Remove habit?
+            </h2>
+            <p className="mt-2 text-meta text-habit-muted">
+              Are you sure you want to remove "{habitToRemove.name}"?
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                className="cursor-pointer border border-habit-check-border bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]"
+                onClick={() => setHabitToRemove(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="cursor-pointer border border-[#8f4545] bg-[#52282a] px-3 py-1.75 text-caption text-[#ffd0cc]"
+                onClick={() => {
+                  onDeleteHabit(habitToRemove.id);
+                  setHabitToRemove(null);
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
