@@ -25,29 +25,29 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
   });
 
   return (
-    <div className="habit-table">
-      <div className="table-head">
-        <div className="habit-label">HABIT</div>
-        <div className="goal-label">GOAL</div>
-        <div className="day-head">
+    <div className="overflow-x-auto pt-[7px]">
+      <div className="grid h-[30px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-[#172638] text-[7px] tracking-[1.4px] text-[#53687a]">
+        <div className="pl-[7px]">HABIT</div>
+        <div className="pl-[7px]">GOAL</div>
+        <div className="grid grid-cols-[54px_1fr] items-center pr-[4px]">
           <span>{monthLabel}</span>
-          <div className="day-numbers">
+          <div className="grid grid-cols-[repeat(30,minmax(0,1fr))] items-center text-center">
             {dates.map((date) => (
-              <b key={dateKey(date)}>{date.getDate()}</b>
+              <b className="text-[6px] font-normal text-[#52687a]" key={dateKey(date)}>{date.getDate()}</b>
             ))}
           </div>
         </div>
       </div>
 
       {habits.map((habit, habitIndex) => (
-        <div className="habit-row" key={habit.id}>
-          <button className="habit-name" type="button" title="Select habit">
+        <div className="grid h-[29px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]" key={habit.id}>
+          <button className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-[7px] text-left text-[9px] text-[#c7d1dc] cursor-pointer" type="button" title="Select habit">
             {habit.name}
           </button>
-          <span className="habit-goal">
+          <span className="pl-[7px] text-[7px] tracking-[1px] text-[#52687a]">
             {habitIndex === 0 ? "10m" : habitIndex === 3 ? "1L" : "30m"}
           </span>
-          <div className="check-grid">
+          <div className="grid h-full grid-cols-[repeat(30,minmax(0,1fr))] items-center pr-[4px]">
             {dates.map((date, dateIndex) => {
               const key = dateKey(date);
               const sampleCompletion =
@@ -62,7 +62,11 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
                 <button
                   type="button"
                   key={key}
-                  className={isCompleted ? "checked" : ""}
+                  className={`grid h-[10px] w-[10px] place-items-center justify-self-center rounded-[2px] border p-0 text-[7px] leading-[8px] cursor-pointer ${
+                    isCompleted
+                      ? "border-[#48aaca] bg-[#2e7991] text-[#bfe6ef] shadow-[0_0_7px_rgba(69,174,207,0.38)]"
+                      : "border-[#274d64] bg-[#0b1721] text-[#061018]"
+                  }`}
                   aria-label={`${habit.name} ${date.toLocaleDateString()}`}
                   onClick={() => {
                     if (!habit.id.startsWith("sample-")) {
