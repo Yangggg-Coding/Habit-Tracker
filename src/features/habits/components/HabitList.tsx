@@ -25,29 +25,29 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
   });
 
   return (
-    <div className="overflow-x-auto pt-[7px]">
-      <div className="grid h-[30px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-habit-grid text-[7px] tracking-[1.4px] text-habit-dim">
-        <div className="pl-[7px]">HABIT</div>
-        <div className="pl-[7px]">GOAL</div>
-        <div className="grid grid-cols-[54px_1fr] items-center pr-[4px]">
+    <div className="overflow-x-auto pt-1.75">
+      <div className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-habit-grid text-caption tracking-[1.1px] text-habit-dim">
+        <div className="pl-1.75">HABIT</div>
+        <div className="pl-1.75">GOAL</div>
+        <div className="grid grid-cols-[54px_1fr] items-center pr-1">
           <span>{monthLabel}</span>
-          <div className="grid grid-cols-[repeat(30,minmax(0,1fr))] items-center text-center">
+          <div className="grid grid-cols-30 items-center text-center">
             {dates.map((date) => (
-              <b className="text-[6px] font-normal text-habit-dim" key={dateKey(date)}>{date.getDate()}</b>
+              <b className="text-[9px] font-normal tracking-normal text-habit-dim" key={dateKey(date)}>{date.getDate()}</b>
             ))}
           </div>
         </div>
       </div>
 
       {habits.map((habit, habitIndex) => (
-        <div className="grid h-[29px] min-w-[860px] grid-cols-[146px_64px_minmax(650px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]" key={habit.id}>
-          <button className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-[7px] text-left text-[9px] text-[#c7d1dc] cursor-pointer" type="button" title="Select habit">
+        <div className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]" key={habit.id}>
+          <button className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-1.75 text-left text-cell text-[#c7d1dc] cursor-pointer" type="button" title="Select habit">
             {habit.name}
           </button>
-          <span className="pl-[7px] text-[7px] tracking-[1px] text-[#52687a]">
+          <span className="pl-1.75 text-caption tracking-[0.5px] text-[#52687a]">
             {habitIndex === 0 ? "10m" : habitIndex === 3 ? "1L" : "30m"}
           </span>
-          <div className="grid h-full grid-cols-[repeat(30,minmax(0,1fr))] items-center pr-[4px]">
+          <div className="grid h-full grid-cols-30 items-center pr-1">
             {dates.map((date, dateIndex) => {
               const key = dateKey(date);
               const sampleCompletion =
@@ -62,7 +62,7 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
                 <button
                   type="button"
                   key={key}
-                  className={`grid h-[10px] w-[10px] place-items-center justify-self-center rounded-[2px] border p-0 text-[7px] leading-[8px] cursor-pointer ${
+                  className={`grid h-3 w-3 place-items-center justify-self-center rounded-xs border p-0 text-[9px] leading-2.5 cursor-pointer ${
                     isCompleted
                       ? "border-habit-cyan-bright bg-habit-cyan-fill text-habit-cyan-light shadow-check"
                       : "border-habit-check-border bg-habit-check text-[#061018]"

@@ -8,16 +8,16 @@ export default function HabitHeader() {
         >
           <span className="h-[7px] w-[12px] -translate-y-px rotate-[-45deg] border-b-[3px] border-l-[3px] border-[#e9ffff]" />
         </div>
-        <div className="whitespace-nowrap text-[6px] uppercase tracking-[2.1px] text-habit-dim sm:text-[8px]">
+        <div className="whitespace-nowrap text-caption uppercase tracking-[1.4px] text-habit-dim sm:tracking-[2px]">
           + DIGITAL DOWNLOAD · SINGLE HTML FILE · NO ACCOUNT
         </div>
       </header>
 
-      <h1 className="m-0 max-w-[620px] font-ui text-[34px] font-black leading-[0.86] tracking-[1px] text-habit-heading md:text-[56px]">
+      <h1 className="m-0 max-w-[800px] font-ui text-display font-black leading-[0.9] tracking-[1px] text-habit-heading">
         <span>Ultimate</span>
         <strong className="mt-[13px] block font-black text-habit-cyan">Habit Tracker</strong>
       </h1>
-      <p className="mb-[24px] mt-[16px] text-[8px] tracking-[1.35px] text-[#778b9d] sm:text-[10px]">
+      <p className="mb-[24px] mt-[16px] text-meta tracking-[0.8px] text-[#778b9d] sm:tracking-[1.1px]">
         Track every habit, every day, with quiet precision.
       </p>
     </>

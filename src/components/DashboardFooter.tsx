@@ -15,13 +15,13 @@ export default function DashboardFooter({
         ["Trends", "• Streak Tracking"],
         ["Trends", "• Trends & History"],
       ].map(([range, label]) => (
-        <button key={label} type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[9px] tracking-[0.2px] text-habit-muted" onClick={() => onRangeChange(range)}>
+        <button key={label} type="button" className="cursor-pointer border-0 bg-transparent p-0 text-meta tracking-[0.2px] text-habit-muted" onClick={() => onRangeChange(range)}>
           {label}
         </button>
       ))}
-      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[9px] tracking-[0.2px] text-[#71879a]" onClick={() => onAddFormChange(true)}>• Add Habit</button>
-      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[9px] tracking-[0.2px] text-[#71879a]" onClick={() => onRangeChange("Welcome")}>• 100% Offline</button>
-      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-[9px] tracking-[0.2px] text-[#71879a]" onClick={() => window.print()}>• Export / Import</button>
+      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-meta tracking-[0.2px] text-[#71879a]" onClick={() => onAddFormChange(true)}>• Add Habit</button>
+      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-meta tracking-[0.2px] text-[#71879a]" onClick={() => onRangeChange("Welcome")}>• 100% Offline</button>
+      <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-meta tracking-[0.2px] text-[#71879a]" onClick={() => window.print()}>• Export / Import</button>
     </footer>
   );
 }

@@ -3,6 +3,12 @@
 @theme {
   --font-ui: "Courier New", Courier, monospace;
 
+  --text-caption: clamp(0.6875rem, 0.75vw, 0.8125rem);
+  --text-meta: clamp(0.75rem, 0.85vw, 0.875rem);
+  --text-cell: clamp(0.75rem, 0.9vw, 1rem);
+  --text-stat: clamp(1rem, 1.2vw, 1.25rem);
+  --text-display: clamp(2.5rem, 4.5vw, 4rem);
+
   --color-habit-shell: #080d14;
   --color-habit-panel: #090f17;
   --color-habit-panel-soft: #0d161f;
