@@ -3,6 +3,7 @@ import type { Habit } from "../types/habit";
 
 interface HabitListProps {
   habits: Habit[];
+  onUpdateHabit: (id: string, name: string) => void;
   onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
@@ -16,20 +17,35 @@ function dateKey(date: Date) {
 
 export default function HabitList({
   habits,
+  onUpdateHabit,
   onDeleteHabit,
   onToggleHabit,
 }: HabitListProps) {
   const [habitToRemove, setHabitToRemove] = useState<Habit | null>(null);
+  const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
+  const [editedName, setEditedName] = useState("");
   const today = new Date();
-  const dates = Array.from({ length: 30 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (29 - index));
-    return date;
-  });
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const dates = Array.from(
+    { length: daysInMonth },
+    (_, index) => new Date(year, month, index + 1),
+  );
+  const dateColumns = `repeat(${daysInMonth}, minmax(0, 1fr))`;
   const monthLabel = today.toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
   });
+
+  function saveEdit(id: string) {
+    const name = editedName.trim();
+    if (!name) return;
+
+    onUpdateHabit(id, name);
+    setEditingHabitId(null);
+    setEditedName("");
+  }
 
   return (
     <div className="overflow-x-auto pt-1.75">
@@ -38,7 +54,10 @@ export default function HabitList({
         <div className="pl-1.75">GOAL</div>
         <div className="grid grid-cols-[54px_1fr] items-center pr-1">
           <span>{monthLabel}</span>
-          <div className="grid grid-cols-30 items-center text-center">
+          <div
+            className="grid items-center text-center"
+            style={{ gridTemplateColumns: dateColumns }}
+          >
             {dates.map((date) => (
               <b
                 className="text-[9px] font-normal tracking-normal text-habit-dim"
@@ -51,29 +70,94 @@ export default function HabitList({
         </div>
       </div>
 
+      {habits.length === 0 && (
+        <div className="grid min-h-16 min-w-235 place-items-center border-b border-[rgba(23,38,56,0.62)] px-3 text-center text-meta text-habit-muted">
+          No habits yet. Add your first habit to start tracking.
+        </div>
+      )}
+
       {habits.map((habit) => (
         <div
           className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
           key={habit.id}
         >
           <div className="flex min-w-0 items-center pr-1">
-            <span className="min-w-0 flex-1 truncate px-1.75 text-cell text-[#c7d1dc]">
-              {habit.name}
-            </span>
-            <button
-              className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-[#d98a84]"
-              type="button"
-              title={`Remove ${habit.name}`}
-              aria-label={`Remove ${habit.name}`}
-              onClick={() => setHabitToRemove(habit)}
-            >
-              ×
-            </button>
+            {editingHabitId === habit.id ? (
+              <>
+                <input
+                  autoFocus
+                  className="min-w-0 flex-1 border border-habit-check-border bg-[#091018] px-1 py-1 text-caption text-[#d7e3ed] outline-none"
+                  aria-label={`Edit ${habit.name}`}
+                  value={editedName}
+                  maxLength={50}
+                  onChange={(event) => setEditedName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      saveEdit(habit.id);
+                    } else if (event.key === "Escape") {
+                      setEditingHabitId(null);
+                      setEditedName("");
+                    }
+                  }}
+                />
+                <button
+                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-cyan"
+                  type="button"
+                  title="Save habit name"
+                  aria-label="Save habit name"
+                  onClick={() => saveEdit(habit.id)}
+                >
+                  ✓
+                </button>
+                <button
+                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
+                  type="button"
+                  title="Cancel editing"
+                  aria-label="Cancel editing"
+                  onClick={() => {
+                    setEditingHabitId(null);
+                    setEditedName("");
+                  }}
+                >
+                  ×
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 flex-1 truncate px-1.75 text-cell text-[#c7d1dc]">
+                  {habit.name}
+                </span>
+                <button
+                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
+                  type="button"
+                  title={`Edit ${habit.name}`}
+                  aria-label={`Edit ${habit.name}`}
+                  onClick={() => {
+                    setEditingHabitId(habit.id);
+                    setEditedName(habit.name);
+                  }}
+                >
+                  ✎
+                </button>
+                <button
+                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-[#d98a84]"
+                  type="button"
+                  title={`Remove ${habit.name}`}
+                  aria-label={`Remove ${habit.name}`}
+                  onClick={() => setHabitToRemove(habit)}
+                >
+                  ×
+                </button>
+              </>
+            )}
           </div>
           <span className="pl-1.75 text-caption tracking-[0.5px] text-habit-dim">
             DAILY
           </span>
-          <div className="grid h-full grid-cols-30 items-center pr-1">
+          <div
+            className="grid h-full items-center pr-1"
+            style={{ gridTemplateColumns: dateColumns }}
+          >
             {dates.map((date) => {
               const key = dateKey(date);
               const isCompleted = habit.completedDates.includes(key);

@@ -16,6 +16,7 @@ interface HabitTerminalProps {
   onRangeChange: (range: string) => void;
   onAddFormChange: (visible: boolean) => void;
   onAddHabit: (name: string) => void;
+  onUpdateHabit: (id: string, name: string) => void;
   onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
@@ -27,6 +28,7 @@ export default function HabitTerminal({
   onRangeChange,
   onAddFormChange,
   onAddHabit,
+  onUpdateHabit,
   onDeleteHabit,
   onToggleHabit,
 }: HabitTerminalProps) {
@@ -149,6 +151,7 @@ export default function HabitTerminal({
 
         <HabitList
           habits={habits}
+          onUpdateHabit={onUpdateHabit}
           onDeleteHabit={onDeleteHabit}
           onToggleHabit={onToggleHabit}
         />
