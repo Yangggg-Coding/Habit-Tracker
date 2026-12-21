@@ -9,6 +9,7 @@ interface HabitTerminalProps {
   onRangeChange: (range: string) => void;
   onAddFormChange: (visible: boolean) => void;
   onAddHabit: (name: string) => void;
+  onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
 
@@ -19,6 +20,7 @@ export default function HabitTerminal({
   onRangeChange,
   onAddFormChange,
   onAddHabit,
+  onDeleteHabit,
   onToggleHabit,
 }: HabitTerminalProps) {
   const [newHabitName, setNewHabitName] = useState("");
@@ -103,7 +105,11 @@ export default function HabitTerminal({
           </div>
         </div>
 
-        <HabitList habits={habits} onToggleHabit={onToggleHabit} />
+        <HabitList
+          habits={habits}
+          onDeleteHabit={onDeleteHabit}
+          onToggleHabit={onToggleHabit}
+        />
 
         {showAddForm && (
           <form

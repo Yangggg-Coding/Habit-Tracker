@@ -2,6 +2,7 @@ import type { Habit } from "../types/habit";
 
 interface HabitListProps {
   habits: Habit[];
+  onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
 
@@ -12,7 +13,11 @@ function dateKey(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
+export default function HabitList({
+  habits,
+  onDeleteHabit,
+  onToggleHabit,
+}: HabitListProps) {
   const today = new Date();
   const dates = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(today);
@@ -49,13 +54,20 @@ export default function HabitList({ habits, onToggleHabit }: HabitListProps) {
           className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
           key={habit.id}
         >
-          <button
-            className="overflow-hidden truncate whitespace-nowrap border-0 bg-transparent px-1.75 text-left text-cell text-[#c7d1dc] cursor-pointer"
-            type="button"
-            title="Select habit"
-          >
-            {habit.name}
-          </button>
+          <div className="flex min-w-0 items-center pr-1">
+            <span className="min-w-0 flex-1 truncate px-1.75 text-cell text-[#c7d1dc]">
+              {habit.name}
+            </span>
+            <button
+              className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-[#d98a84]"
+              type="button"
+              title={`Remove ${habit.name}`}
+              aria-label={`Remove ${habit.name}`}
+              onClick={() => onDeleteHabit(habit.id)}
+            >
+              ×
+            </button>
+          </div>
           <span className="pl-1.75 text-caption tracking-[0.5px] text-habit-dim">
             DAILY
           </span>

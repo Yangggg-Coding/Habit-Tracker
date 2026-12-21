@@ -5,7 +5,7 @@ import HabitTerminal from "../components/HabitTerminal";
 import DashboardFooter from "../components/DashboardFooter";
 
 export default function DashboardPage() {
-  const { habits, addHabit, toggleHabitCompletion } = useHabits();
+  const { habits, addHabit, deleteHabit, toggleHabitCompletion } = useHabits();
   const [activeRange, setActiveRange] = useState("Monthly");
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -20,6 +20,7 @@ export default function DashboardPage() {
           onRangeChange={setActiveRange}
           onAddFormChange={setShowAddForm}
           onAddHabit={addHabit}
+          onDeleteHabit={deleteHabit}
           onToggleHabit={toggleHabitCompletion}
         />
         <DashboardFooter
