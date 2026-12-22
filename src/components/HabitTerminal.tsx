@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Habit } from "../features/habits/types/habit";
 import HabitList from "../features/habits/components/HabitList";
+import HabitInsightsView from "../features/habits/components/HabitInsightsView";
 
 function dateKey(date: Date) {
   const year = date.getFullYear();
@@ -149,12 +150,16 @@ export default function HabitTerminal({
           </div>
         </div>
 
-        <HabitList
-          habits={habits}
-          onUpdateHabit={onUpdateHabit}
-          onDeleteHabit={onDeleteHabit}
-          onToggleHabit={onToggleHabit}
-        />
+        {activeRange === "Trends" ? (
+          <HabitInsightsView habits={habits} />
+        ) : (
+          <HabitList
+            habits={habits}
+            onUpdateHabit={onUpdateHabit}
+            onDeleteHabit={onDeleteHabit}
+            onToggleHabit={onToggleHabit}
+          />
+        )}
 
         {showAddForm && (
           <form
