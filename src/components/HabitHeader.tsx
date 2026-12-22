@@ -9,7 +9,7 @@ export default function HabitHeader() {
           <span className="h-1.75 w-3 -translate-y-px rotate-45 border-b-[3px] border-l-[3px] border-[#e9ffff]" />
         </div>
         <div className="whitespace-nowrap text-caption uppercase tracking-[1.4px] text-habit-dim sm:tracking-[2px]">
-          + DIGITAL DOWNLOAD · SINGLE HTML FILE · NO ACCOUNT
+          + BROWSER-BASED · LOCAL DATA · NO ACCOUNT
         </div>
       </header>
 

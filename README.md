@@ -8,6 +8,7 @@ A habit tracker for your browser, built with React and TypeScript. You need no a
 - Check off days on a monthly grid. Browse past months to fill in missed days.
 - See today's completion rate, your 7-day average, this month's check-ins, and your habit count.
 - Open **Trends** to see streaks, monthly rates, missed check-ins, and your most consistent habit.
+- Export habits to a JSON backup and import a backup to replace your saved habits.
 
 ## Getting started
 
@@ -28,6 +29,7 @@ Open the local URL shown in your terminal, usually `http://localhost:5173`.
 2. Enter a name up to 50 characters, then select **Add**.
 3. Select a day to mark your habit complete. Select the day again to undo. The app locks future dates.
 4. Open the **Trends** tab to review your progress.
+5. Use **Export / Import** under Quick Access to download a JSON backup or restore one. Importing replaces your current habits after confirmation.
 
 ## How the app calculates progress
 
@@ -42,14 +44,14 @@ The app saves habits in `localStorage` under the key `habit-tracker:habits:v1`.
 
 - Your habits do not sync across browsers or devices.
 - Clearing your site data deletes your habits.
-- The app has no backup or restore feature yet.
+- Keep your own JSON backups if you want to move habits between browsers or devices.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the development server |
-| `npm run build` | Type-check and build into `dist/` |
+| `npm run build` | Type-check and build separate HTML, CSS, and JavaScript files into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
 
@@ -69,6 +71,5 @@ src/
 
 ## Current limitations
 
-- The **Welcome**, **Daily**, **Monthly**, and **Print** tabs show the same grid.
-- **Export / Import** opens the print dialog. The button does not export or import data.
+- The **Welcome**, **Daily**, **Monthly**, and **Print** tabs currently show the monthly grid.
 - Every habit uses a daily goal.
