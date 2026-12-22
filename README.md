@@ -1,1 +1,74 @@
+# Habit Tracker
 
+A habit tracker for your browser, built with React and TypeScript. You need no account. Your data stays in your browser.
+
+## Features
+
+- Add, rename, and remove habits. The app asks you to confirm each removal.
+- Check off days on a monthly grid. Browse past months to fill in missed days.
+- See today's completion rate, your 7-day average, this month's check-ins, and your habit count.
+- Open **Trends** to see streaks, monthly rates, missed check-ins, and your most consistent habit.
+
+## Getting started
+
+Install [Node.js](https://nodejs.org/) 22.13 or newer. Then run:
+
+```bash
+git clone https://github.com/Yangggg-Coding/Habit-Tracker.git
+cd Habit-Tracker
+npm install
+npm run dev
+```
+
+Open the local URL shown in your terminal, usually `http://localhost:5173`.
+
+## Usage
+
+1. Select **Add Habit** under Quick Access.
+2. Enter a name up to 50 characters, then select **Add**.
+3. Select a day to mark your habit complete. Select the day again to undo. The app locks future dates.
+4. Open the **Trends** tab to review your progress.
+
+## How the app calculates progress
+
+- **Current streak:** consecutive completed days ending today. If you have not checked off today, the count ends yesterday.
+- **Best streak:** your longest run of consecutive days.
+- **Monthly rate:** completed days divided by days tracked this month. Counting starts on the date you added the habit.
+- **Missed check-ins:** unchecked days this month since you added the habit, excluding today.
+
+## Your data
+
+The app saves habits in `localStorage` under the key `habit-tracker:habits:v1`.
+
+- Your habits do not sync across browsers or devices.
+- Clearing your site data deletes your habits.
+- The app has no backup or restore feature yet.
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+
+## Tech stack
+
+React 19, TypeScript, Vite, Tailwind CSS 4, and Lucide icons.
+
+## Project structure
+
+```text
+src/
+├── components/       # Header, dashboard panel, footer
+├── features/habits/  # Habit components, hook, storage, types
+├── pages/            # Dashboard page
+└── utils/            # Date and progress calculations
+```
+
+## Current limitations
+
+- The **Welcome**, **Daily**, **Monthly**, and **Print** tabs show the same grid.
+- **Export / Import** opens the print dialog. The button does not export or import data.
+- Every habit uses a daily goal.
