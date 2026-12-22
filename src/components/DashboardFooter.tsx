@@ -31,12 +31,12 @@ export default function DashboardFooter({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const actions = [
     {
-      label: "30 Daily Habits",
+      label: "Daily Check-ins",
       icon: CalendarDays,
       onClick: () => onRangeChange("Daily"),
     },
     {
-      label: "12 Monthly Goals",
+      label: "Monthly Habit Grid",
       icon: Target,
       onClick: () => onRangeChange("Monthly"),
     },
