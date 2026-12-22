@@ -34,6 +34,10 @@ export function useHabits() {
     );
   }
 
+  function replaceHabits(nextHabits: Habit[]) {
+    setHabits(nextHabits);
+  }
+
   function updateHabit(id: string, name: string) {
     const trimmedName = name.trim();
 
@@ -70,6 +74,7 @@ export function useHabits() {
     addHabit,
     updateHabit,
     deleteHabit,
+    replaceHabits,
     toggleHabitCompletion,
   };
 }

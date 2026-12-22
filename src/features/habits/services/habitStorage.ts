@@ -24,7 +24,7 @@ function isHabit(value: unknown): value is Habit {
 }
 
 // Check whether the entire stored value is a valid Habit array.
-function isHabitArray(value: unknown): value is Habit[] {
+export function isHabitArray(value: unknown): value is Habit[] {
   return Array.isArray(value) && value.every(isHabit);
 }
 

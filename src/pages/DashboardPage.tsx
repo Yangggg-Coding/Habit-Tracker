@@ -10,6 +10,7 @@ export default function DashboardPage() {
     addHabit,
     updateHabit,
     deleteHabit,
+    replaceHabits,
     toggleHabitCompletion,
   } = useHabits();
   const [activeRange, setActiveRange] = useState("Monthly");
@@ -31,8 +32,10 @@ export default function DashboardPage() {
           onToggleHabit={toggleHabitCompletion}
         />
         <DashboardFooter
+          habits={habits}
           onRangeChange={setActiveRange}
           onAddFormChange={setShowAddForm}
+          onImportHabits={replaceHabits}
         />
       </div>
     </main>
