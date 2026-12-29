@@ -83,7 +83,7 @@ export default function HabitPrintView({ habits }: HabitPrintViewProps) {
           type="button"
           onClick={() => window.print()}
         >
-          Print report
+          Open print preview
         </button>
       </div>
 

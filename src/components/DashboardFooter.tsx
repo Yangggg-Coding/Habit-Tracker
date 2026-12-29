@@ -51,9 +51,9 @@ export default function DashboardFooter({
       onClick: () => onRangeChange("Trends"),
     },
     {
-      label: "Print Report",
+      label: "Print Preview",
       icon: Printer,
-      onClick: () => onRangeChange("Print"),
+      onClick: () => onRangeChange("Print Preview"),
     },
     {
       label: "Add Habit",

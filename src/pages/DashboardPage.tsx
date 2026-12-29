@@ -20,7 +20,7 @@ export default function DashboardPage() {
     <main className="min-h-screen overflow-x-hidden bg-habit-canvas bg-size[60px_60px,60px_60px,auto] px-2.5 py-4.5font-ui text-habit-ink md:px-8.5 md:py-7.75">
       <div
         className={`mx-auto w-full max-w-343 ${
-          activeRange === "Print" ? "print-mode" : ""
+          activeRange === "Print Preview" ? "print-mode" : ""
         }`}
       >
         <HabitHeader />

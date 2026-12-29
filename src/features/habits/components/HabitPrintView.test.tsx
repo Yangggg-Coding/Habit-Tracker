@@ -42,7 +42,9 @@ describe("HabitPrintView", () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     render(<HabitPrintView habits={[]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Print report" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open print preview" }),
+    );
 
     expect(print).toHaveBeenCalledOnce();
   });

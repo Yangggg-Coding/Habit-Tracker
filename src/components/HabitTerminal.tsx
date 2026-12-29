@@ -101,7 +101,7 @@ export default function HabitTerminal({
           role="group"
           aria-label="Tracking range"
         >
-          {["Daily", "Monthly", "Trends", "Print"].map((range) => (
+          {["Daily", "Monthly", "Trends", "Print Preview"].map((range) => (
             <button
               key={range}
               className={`h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 text-meta ${
@@ -118,7 +118,7 @@ export default function HabitTerminal({
           ))}
         </div>
 
-        {activeRange !== "Print" && (
+        {activeRange !== "Print Preview" && (
           <div className="habit-stats grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
             <div className="flex min-w-0 flex-col">
               <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
@@ -155,7 +155,7 @@ export default function HabitTerminal({
           </div>
         )}
 
-        {activeRange === "Print" ? (
+        {activeRange === "Print Preview" ? (
           <HabitPrintView habits={habits} />
         ) : activeRange === "Trends" ? (
           <HabitInsightsView habits={habits} />

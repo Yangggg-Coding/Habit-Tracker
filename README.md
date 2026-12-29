@@ -6,6 +6,7 @@ A habit tracker for your browser, built with React and TypeScript. You need no a
 
 - Add, rename, and remove habits. The app asks you to confirm each removal.
 - Check off today's habits in Daily or browse months in the monthly grid to fill in missed days.
+- On smaller screens, the monthly grid switches to a tap-friendly calendar for each habit.
 - Generate a monthly report with a completion grid, then print it in landscape format.
 - See today's completion rate, your 7-day average, this month's check-ins, and your habit count.
 - Open **Trends** to see streaks, monthly rates, missed check-ins, and your most consistent habit.
@@ -30,7 +31,7 @@ Open the local URL shown in your terminal, usually `http://localhost:5173`.
 2. Enter a name up to 50 characters, then select **Add**.
 3. Select a day to mark your habit complete. Select the day again to undo. The app locks future dates.
 4. Open the **Trends** tab to review your progress.
-5. Open **Print** to choose a month, review its report, and print it.
+5. Open **Print Preview** to choose a month, review its report, and open the browser print dialog.
 6. Use **Export / Import** under Quick Access to download a JSON backup or restore one. Importing replaces your current habits after confirmation.
 
 ## How the app calculates progress
