@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Habit } from "../features/habits/types/habit";
 import HabitList from "../features/habits/components/HabitList";
 import HabitInsightsView from "../features/habits/components/HabitInsightsView";
+import HabitPrintView from "../features/habits/components/HabitPrintView";
 import TodayHabitList from "../features/habits/components/TodayHabitList";
 
 function dateKey(date: Date) {
@@ -85,7 +86,7 @@ export default function HabitTerminal({
       className="overflow-hidden border border-habit-border bg-habit-panel/76 shadow-terminal"
       aria-label="Habit dashboard"
     >
-      <div className="relative flex h-5.75 items-center border-b border-habit-grid bg-habit-panel-soft/86">
+      <div className="habit-terminal-chrome relative flex h-5.75 items-center border-b border-habit-grid bg-habit-panel-soft/86">
         <div className="flex pl-3" aria-hidden="true">
           <i className="h-1.75 w-1.75 rounded-full bg-[#d25c53] shadow-[13px_0_#c9a24b,26px_0_#4c9b6d]" />
         </div>
@@ -96,11 +97,11 @@ export default function HabitTerminal({
 
       <div className="px-3.25 pb-2.5 pt-2.75">
         <div
-          className="print-hidden mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-habit-grid"
+          className="habit-range-nav mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-habit-grid"
           role="group"
           aria-label="Tracking range"
         >
-          {["Daily", "Monthly", "Trends"].map((range) => (
+          {["Daily", "Monthly", "Trends", "Print"].map((range) => (
             <button
               key={range}
               className={`h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 text-meta ${
@@ -115,51 +116,48 @@ export default function HabitTerminal({
               {range}
             </button>
           ))}
-          <button
-            className="h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 bg-transparent text-meta text-habit-muted"
-            onClick={() => window.print()}
-            type="button"
-          >
-            Print
-          </button>
         </div>
 
-        <div className="grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
-          <div className="flex min-w-0 flex-col">
-            <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
-              COMPLETED TODAY
-            </small>
-            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              {dailyCompletion}%
-            </strong>
+        {activeRange !== "Print" && (
+          <div className="habit-stats grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
+            <div className="flex min-w-0 flex-col">
+              <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
+                COMPLETED TODAY
+              </small>
+              <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+                {dailyCompletion}%
+              </strong>
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+                7-DAY AVERAGE
+              </small>
+              <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+                {weeklyAverage}%
+              </strong>
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+                COMPLETIONS THIS MONTH
+              </small>
+              <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+                {monthlyCompletions}
+              </strong>
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
+                ACTIVE HABITS
+              </small>
+              <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
+                {habits.length}
+              </strong>
+            </div>
           </div>
-          <div className="flex min-w-0 flex-col">
-            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
-              7-DAY AVERAGE
-            </small>
-            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              {weeklyAverage}%
-            </strong>
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
-              COMPLETIONS THIS MONTH
-            </small>
-            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              {monthlyCompletions}
-            </strong>
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <small className="mb-1.75 text-caption tracking-[1.2px] text-habit-dim">
-              ACTIVE HABITS
-            </small>
-            <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-              {habits.length}
-            </strong>
-          </div>
-        </div>
+        )}
 
-        {activeRange === "Trends" ? (
+        {activeRange === "Print" ? (
+          <HabitPrintView habits={habits} />
+        ) : activeRange === "Trends" ? (
           <HabitInsightsView habits={habits} />
         ) : activeRange === "Daily" ? (
           <TodayHabitList

@@ -35,13 +35,25 @@
     linear-gradient(90deg, rgba(32, 57, 76, 0.09) 1px, transparent 1px),
     radial-gradient(circle at 48% 34%, #111b28 0, #0b111a 48%, #080d14 100%);
 }
+
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+
 @media print {
   body {
     background: white;
   }
 
-  .print-hidden,
-  footer {
+  .print-mode > header,
+  .print-mode > h1,
+  .print-mode > p,
+  .print-mode > footer,
+  .print-mode .habit-terminal-chrome,
+  .print-mode .habit-range-nav,
+  .print-mode .habit-stats,
+  .print-mode .print-hidden {
     display: none !important;
   }
 
@@ -63,4 +75,57 @@
     background-color: white !important;
     box-shadow: none !important;
   }
+
+  .habit-print-report {
+    break-inside: avoid;
+    padding: 0 !important;
+  }
+
+  .habit-print-table {
+    min-width: 0 !important;
+    table-layout: fixed;
+    font-size: 7pt;
+  }
+
+  .habit-print-table th,
+  .habit-print-table td {
+    overflow: hidden;
+    padding: 2px 1px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .habit-print-table th:first-child {
+    width: 18%;
+    text-align: left;
+  }
+
+  .habit-print-table th:last-child,
+  .habit-print-table td:last-child {
+    width: 8%;
+  }
+}
+
+.habit-print-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.habit-print-table th,
+.habit-print-table td {
+  border: 1px solid var(--color-habit-grid);
+  padding: 0.35rem 0.2rem;
+  text-align: center;
+}
+
+.habit-print-table th:first-child {
+  text-align: left;
+}
+
+.habit-print-table tbody th {
+  overflow: hidden;
+  max-width: 170px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

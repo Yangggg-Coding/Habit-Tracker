@@ -6,6 +6,7 @@ import {
   Download,
   Flame,
   Plus,
+  Printer,
   Target,
 } from "lucide-react";
 import type { Habit } from "../features/habits/types/habit";
@@ -48,6 +49,11 @@ export default function DashboardFooter({
       label: "Trends & History",
       icon: ChartNoAxesCombined,
       onClick: () => onRangeChange("Trends"),
+    },
+    {
+      label: "Print Report",
+      icon: Printer,
+      onClick: () => onRangeChange("Print"),
     },
     {
       label: "Add Habit",
@@ -139,7 +145,7 @@ export default function DashboardFooter({
     </footer>
       {transferOpen && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-[#061018]/75 px-4"
+          className="print-hidden fixed inset-0 z-50 grid place-items-center bg-[#061018]/75 px-4"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
