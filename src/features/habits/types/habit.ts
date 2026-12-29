@@ -3,4 +3,6 @@ export interface Habit {
   name: string;
   createdAt: string;
   completedDates: string[];
+  activeDays?: number[];
+  scheduleStartsAt?: string;
 }

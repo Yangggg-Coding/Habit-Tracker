@@ -1,5 +1,6 @@
 import type { Habit } from "../types/habit";
 import { getTodayDate } from "../../../utils/date";
+import { isHabitScheduledOnDateKey } from "../utils/schedule";
 
 interface TodayHabitListProps {
   habits: Habit[];
@@ -12,13 +13,15 @@ export default function TodayHabitList({
 }: TodayHabitListProps) {
   const today = getTodayDate();
   const todayHabits = habits.filter(
-    (habit) => !habit.createdAt || habit.createdAt <= today,
+    (habit) =>
+      (!habit.createdAt || habit.createdAt <= today) &&
+      isHabitScheduledOnDateKey(habit, today),
   );
 
   if (todayHabits.length === 0) {
     return (
       <div className="grid min-h-40 place-items-center border-b border-habit-grid px-4 text-center text-meta text-habit-muted">
-        No habits to check in today. Add a habit to get started.
+        No habits are scheduled for today. Adjust a schedule or add a habit to get started.
       </div>
     );
   }

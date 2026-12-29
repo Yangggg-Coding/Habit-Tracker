@@ -67,6 +67,35 @@ describe("getHabitInsights", () => {
     });
   });
 
+  it("counts streaks and misses only on scheduled weekdays", () => {
+    const scheduledHabit: Habit = {
+      id: "weekday-habit",
+      name: "Weekday habit",
+      createdAt: "2024-05-06",
+      completedDates: [
+        "2024-05-06",
+        "2024-05-07",
+        "2024-05-10",
+        "2024-05-13",
+      ],
+      activeDays: [1, 3, 5],
+      scheduleStartsAt: "2024-05-06",
+    };
+
+    const insights = getHabitInsights(
+      [scheduledHabit],
+      new Date(2024, 4, 14),
+    );
+
+    expect(insights.habits[0]).toMatchObject({
+      currentStreak: 2,
+      longestStreak: 2,
+      monthlyRate: 75,
+      monthlyCompletions: 3,
+      monthlyMisses: 1,
+    });
+  });
+
   it("returns an empty result without a most-consistent habit", () => {
     expect(getHabitInsights([], new Date(2024, 4, 8))).toMatchObject({
       habits: [],

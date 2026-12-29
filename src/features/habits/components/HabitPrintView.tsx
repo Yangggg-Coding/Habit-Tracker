@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Habit } from "../types/habit";
 import { getTodayDate } from "../../../utils/date";
+import { isHabitScheduledOnDateKey } from "../utils/schedule";
 
 interface HabitPrintViewProps {
   habits: Habit[];
@@ -24,7 +25,10 @@ export default function HabitPrintView({ habits }: HabitPrintViewProps) {
   });
   const habitRows = habits.map((habit) => {
     const eligibleDates = dates.filter(
-      (date) => date.isPastOrToday && date.key >= habit.createdAt,
+      (date) =>
+        date.isPastOrToday &&
+        date.key >= habit.createdAt &&
+        isHabitScheduledOnDateKey(habit, date.key),
     );
     const completedDates = new Set(
       eligibleDates
@@ -141,7 +145,9 @@ export default function HabitPrintView({ habits }: HabitPrintViewProps) {
                   </th>
                   {dates.map((date) => {
                       const isEligible =
-                        date.isPastOrToday && date.key >= row.habit.createdAt;
+                        date.isPastOrToday &&
+                        date.key >= row.habit.createdAt &&
+                        isHabitScheduledOnDateKey(row.habit, date.key);
                     const isCompleted = row.completedDates.has(date.key);
 
                     return (

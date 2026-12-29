@@ -50,10 +50,12 @@ export default function HabitInsightsView({
                 {insight.habit.name}
               </span>
               <span className="text-right text-habit-cyan">
-                {insight.currentStreak} {insight.currentStreak === 1 ? "day" : "days"}
+                {insight.currentStreak}{" "}
+                {insight.currentStreak === 1 ? "check-in" : "check-ins"}
               </span>
               <span className="text-right text-habit-muted">
-                {insight.longestStreak} {insight.longestStreak === 1 ? "day" : "days"}
+                {insight.longestStreak}{" "}
+                {insight.longestStreak === 1 ? "check-in" : "check-ins"}
               </span>
               <span className="text-right text-habit-cyan">
                 {insight.monthlyRate}%
@@ -63,9 +65,9 @@ export default function HabitInsightsView({
         </div>
       </div>
       <p className="m-0 text-[11px] leading-relaxed text-habit-dim">
-        Current streaks include yesterday when today is not checked off yet.
-        Monthly rates count days since each habit was added. Missed check-ins
-        exclude today until the day is over.
+        Streaks count consecutive scheduled check-ins, skipping unscheduled
+        days. Monthly rates and missed check-ins only include scheduled days
+        since each habit was added; missed check-ins exclude today.
       </p>
     </section>
   );

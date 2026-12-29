@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Habit } from "../types/habit";
 import { useHabits } from "./useHabits";
+import { getTodayDate } from "../../../utils/date";
 
 const originalHabit: Habit = {
   id: "habit-1",
@@ -43,5 +44,35 @@ describe("useHabits", () => {
     act(() => result.current.toggleHabitCompletion("missing", "2024-05-02"));
 
     expect(result.current.habits).toEqual([originalHabit]);
+  });
+
+  it("starts a changed schedule today and preserves existing completions", () => {
+    window.localStorage.setItem(
+      "habit-tracker:habits:v1",
+      JSON.stringify([originalHabit]),
+    );
+    const { result } = renderHook(() => useHabits());
+
+    act(() => result.current.updateHabitSchedule("habit-1", [1, 3, 5]));
+
+    expect(result.current.habits[0]).toMatchObject({
+      activeDays: [1, 3, 5],
+      scheduleStartsAt: getTodayDate(),
+      completedDates: originalHabit.completedDates,
+    });
+  });
+
+  it("adds a habit with its selected weekdays", () => {
+    const newHabitId = "00000000-0000-4000-8000-000000000001";
+    vi.spyOn(crypto, "randomUUID").mockReturnValue(newHabitId);
+    const { result } = renderHook(() => useHabits());
+
+    act(() => result.current.addHabit("Walk", [1, 3, 5]));
+
+    expect(result.current.habits[0]).toMatchObject({
+      id: newHabitId,
+      name: "Walk",
+      activeDays: [1, 3, 5],
+    });
   });
 });

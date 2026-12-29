@@ -1,4 +1,5 @@
 import type { Habit } from "../features/habits/types/habit";
+import { isHabitScheduledOnDateKey } from "../features/habits/utils/schedule";
 
 export interface HabitInsight {
   habit: Habit;
@@ -33,14 +34,44 @@ function dayNumber(dateKey: string): number | null {
     : null;
 }
 
-function getStreaks(completedDates: string[], todayNumber: number) {
+function dateKeyFromNumber(number: number): string {
+  return new Date(number * 86_400_000).toISOString().slice(0, 10);
+}
+
+function isScheduledNumber(habit: Habit, number: number): boolean {
+  return isHabitScheduledOnDateKey(habit, dateKeyFromNumber(number));
+}
+
+function previousScheduledNumber(habit: Habit, number: number): number {
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const candidate = number - offset;
+    if (isScheduledNumber(habit, candidate)) {
+      return candidate;
+    }
+  }
+  return number - 1;
+}
+
+function nextScheduledNumber(habit: Habit, number: number): number {
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const candidate = number + offset;
+    if (isScheduledNumber(habit, candidate)) {
+      return candidate;
+    }
+  }
+  return number + 1;
+}
+
+function getStreaks(habit: Habit, todayNumber: number) {
   const dates = [
     ...new Set(
-      completedDates
+      habit.completedDates
         .map((date) => ({ date, number: dayNumber(date) }))
         .filter(
           (entry): entry is { date: string; number: number } =>
-            entry.number !== null && entry.number <= todayNumber,
+            entry.number !== null &&
+            entry.number <= todayNumber &&
+            isScheduledNumber(habit, entry.number),
         )
         .map((entry) => entry.number),
     ),
@@ -52,23 +83,30 @@ function getStreaks(completedDates: string[], todayNumber: number) {
 
   for (const date of dates) {
     runningStreak =
-      previousDate !== null && date === previousDate + 1
+      previousDate !== null &&
+      date === nextScheduledNumber(habit, previousDate)
         ? runningStreak + 1
         : 1;
     longestStreak = Math.max(longestStreak, runningStreak);
     previousDate = date;
   }
 
-  const latestDate = dates[dates.length - 1];
   let currentStreak = 0;
-  if (latestDate !== undefined && latestDate >= todayNumber - 1) {
-    let expectedDate = latestDate;
-    for (let index = dates.length - 1; index >= 0; index -= 1) {
-      if (dates[index] !== expectedDate) {
-        break;
-      }
+  const completedNumbers = new Set(dates);
+  let latestScheduledDate = todayNumber;
+  if (
+    !isScheduledNumber(habit, todayNumber) ||
+    !completedNumbers.has(todayNumber)
+  ) {
+    latestScheduledDate = previousScheduledNumber(habit, todayNumber);
+  }
+
+  if (completedNumbers.has(latestScheduledDate)) {
+    currentStreak = 1;
+    let expectedDate = previousScheduledNumber(habit, latestScheduledDate);
+    while (completedNumbers.has(expectedDate)) {
       currentStreak += 1;
-      expectedDate -= 1;
+      expectedDate = previousScheduledNumber(habit, expectedDate);
     }
   }
 
@@ -106,12 +144,25 @@ export function getHabitInsights(
       monthStartNumber,
       createdAtNumber ?? monthStartNumber,
     );
-    const eligibleDays = Math.max(0, todayNumber - eligibleStart + 1);
-    const pastDueDays = Math.max(0, todayNumber - eligibleStart);
+    const eligibleDateNumbers: number[] = [];
+    for (let number = eligibleStart; number <= todayNumber; number += 1) {
+      if (isScheduledNumber(habit, number)) {
+        eligibleDateNumbers.push(number);
+      }
+    }
+    const eligibleDays = eligibleDateNumbers.length;
+    const pastDueDays = eligibleDateNumbers.filter(
+      (number) => number < todayNumber,
+    ).length;
     const monthDates = new Set(
       habit.completedDates.filter((date) => {
         const number = dayNumber(date);
-        return number !== null && number >= eligibleStart && number <= todayNumber;
+        return (
+          number !== null &&
+          number >= eligibleStart &&
+          number <= todayNumber &&
+          isScheduledNumber(habit, number)
+        );
       }),
     );
     const completions = monthDates.size;
@@ -122,7 +173,7 @@ export function getHabitInsights(
     const monthlyRate = eligibleDays
       ? Math.round((completions / eligibleDays) * 100)
       : 0;
-    const streaks = getStreaks(habit.completedDates, todayNumber);
+    const streaks = getStreaks(habit, todayNumber);
 
     totalEligibleDays += eligibleDays;
     totalMissedCheckIns += missedCheckIns;

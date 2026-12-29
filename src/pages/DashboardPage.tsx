@@ -9,6 +9,7 @@ export default function DashboardPage() {
     habits,
     addHabit,
     updateHabit,
+    updateHabitSchedule,
     deleteHabit,
     replaceHabits,
     toggleHabitCompletion,
@@ -32,6 +33,7 @@ export default function DashboardPage() {
           onAddFormChange={setShowAddForm}
           onAddHabit={addHabit}
           onUpdateHabit={updateHabit}
+          onUpdateSchedule={updateHabitSchedule}
           onDeleteHabit={deleteHabit}
           onToggleHabit={toggleHabitCompletion}
         />

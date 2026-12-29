@@ -5,6 +5,7 @@ import type { Habit } from "../types/habit";
 import { getHabits, saveHabits } from "../services/habitStorage";
 
 import { getTodayDate } from "../../../utils/date";
+import { normalizeActiveDays, WEEKDAYS } from "../utils/schedule";
 
 export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>(getHabits);
@@ -13,16 +14,23 @@ export function useHabits() {
     saveHabits(habits);
   }, [habits]);
 
-  function addHabit(name: string) {
+  function addHabit(
+    name: string,
+    activeDays: number[] = WEEKDAYS.map(({ day }) => day),
+  ) {
     const trimmedName = name.trim();
 
     if (!trimmedName) return;
 
+    const schedule = normalizeActiveDays(activeDays);
+    const createdAt = getTodayDate();
     const newHabit: Habit = {
       id: crypto.randomUUID(),
       name: trimmedName,
-      createdAt: getTodayDate(),
+      createdAt,
       completedDates: [],
+      activeDays: schedule,
+      scheduleStartsAt: schedule ? createdAt : undefined,
     };
 
     setHabits((currentHabits) => [...currentHabits, newHabit]);
@@ -50,6 +58,23 @@ export function useHabits() {
     );
   }
 
+  function updateHabitSchedule(id: string, activeDays: number[]) {
+    if (activeDays.length === 0) return;
+
+    const schedule = [...new Set(activeDays)].sort((a, b) => a - b);
+    setHabits((currentHabits) =>
+      currentHabits.map((habit) =>
+        habit.id === id
+          ? {
+              ...habit,
+              activeDays: schedule,
+              scheduleStartsAt: getTodayDate(),
+            }
+          : habit,
+      ),
+    );
+  }
+
   function toggleHabitCompletion(id: string, date: string = getTodayDate()) {
     setHabits((currentHabits) =>
       currentHabits.map((habit) => {
@@ -73,6 +98,7 @@ export function useHabits() {
     habits,
     addHabit,
     updateHabit,
+    updateHabitSchedule,
     deleteHabit,
     replaceHabits,
     toggleHabitCompletion,

@@ -4,6 +4,18 @@ import type { Habit } from "../types/habit";
 // A unique key for storing habits in the browser.
 const STORAGE_KEY = "habit-tracker:habits:v1";
 
+function isDateKey(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const timestamp = Date.parse(`${value}T00:00:00Z`);
+  return (
+    Number.isFinite(timestamp) &&
+    new Date(timestamp).toISOString().slice(0, 10) === value
+  );
+}
+
 // Check whether stored data has the correct Habit structure.
 function isHabit(value: unknown): value is Habit {
   if (typeof value !== "object" || value === null) {
@@ -11,11 +23,28 @@ function isHabit(value: unknown): value is Habit {
   }
 
   const habit = value as Record<string, unknown>;
+  const activeDays = habit.activeDays;
+  const isValidActiveDays =
+    activeDays === undefined ||
+    (Array.isArray(activeDays) &&
+      activeDays.length > 0 &&
+      activeDays.length <= 7 &&
+      activeDays.every(
+        (day: unknown) =>
+          typeof day === "number" &&
+          Number.isInteger(day) &&
+          day >= 0 &&
+          day <= 6,
+      ) &&
+      new Set(activeDays).size === activeDays.length);
 
   return (
     typeof habit.id === "string" &&
     typeof habit.name === "string" &&
     typeof habit.createdAt === "string" &&
+    (habit.scheduleStartsAt === undefined ||
+      isDateKey(habit.scheduleStartsAt)) &&
+    isValidActiveDays &&
     Array.isArray(habit.completedDates) &&
     habit.completedDates.every(
       (date: unknown) => typeof date === "string"

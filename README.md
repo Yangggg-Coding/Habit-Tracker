@@ -5,6 +5,7 @@ A habit tracker for your browser, built with React and TypeScript. You need no a
 ## Features
 
 - Add, rename, and remove habits. The app asks you to confirm each removal.
+- Schedule each habit for selected weekdays; existing habits keep their prior daily history when schedules change.
 - Check off today's habits in Daily or browse months in the monthly grid to fill in missed days.
 - On smaller screens, the monthly grid switches to a tap-friendly calendar for each habit.
 - Generate a monthly report with a completion grid, then print it in landscape format.
@@ -29,17 +30,17 @@ Open the local URL shown in your terminal, usually `http://localhost:5173`.
 
 1. Select **Add Habit** under Quick Access.
 2. Enter a name up to 50 characters, then select **Add**.
-3. Select a day to mark your habit complete. Select the day again to undo. The app locks future dates.
+3. Choose check-in days when adding a habit. Select a day to mark it complete, or select it again to undo. Future dates are locked and unscheduled days are disabled.
 4. Open the **Trends** tab to review your progress.
 5. Open **Print Preview** to choose a month, review its report, and open the browser print dialog.
 6. Use **Export / Import** under Quick Access to download a JSON backup or restore one. Importing replaces your current habits after confirmation.
 
 ## How the app calculates progress
 
-- **Current streak:** consecutive completed days ending today. If you have not checked off today, the count ends yesterday.
-- **Best streak:** your longest run of consecutive days.
-- **Monthly rate:** completed days divided by days tracked this month. Counting starts on the date you added the habit.
-- **Missed check-ins:** unchecked days this month since you added the habit, excluding today.
+- **Current streak:** consecutive scheduled check-ins. If today is not scheduled or has not been checked off, the count ends at the most recent scheduled day.
+- **Best streak:** the longest run of consecutive scheduled check-ins.
+- **Monthly rate:** completed scheduled days divided by eligible scheduled days this month.
+- **Missed check-ins:** unchecked scheduled days since the habit was added, excluding today.
 
 ## Your data
 
@@ -76,4 +77,4 @@ src/
 
 ## Current limitations
 
-- Every habit uses a daily goal.
+- Habits support weekday schedules, but not weekly completion targets or reminders.

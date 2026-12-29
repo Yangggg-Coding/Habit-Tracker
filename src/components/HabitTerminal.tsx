@@ -4,6 +4,11 @@ import HabitList from "../features/habits/components/HabitList";
 import HabitInsightsView from "../features/habits/components/HabitInsightsView";
 import HabitPrintView from "../features/habits/components/HabitPrintView";
 import TodayHabitList from "../features/habits/components/TodayHabitList";
+import WeekdaySelector from "../features/habits/components/WeekdaySelector";
+import {
+  isHabitScheduledOnDateKey,
+  WEEKDAYS,
+} from "../features/habits/utils/schedule";
 
 function dateKey(date: Date) {
   const year = date.getFullYear();
@@ -18,8 +23,9 @@ interface HabitTerminalProps {
   showAddForm: boolean;
   onRangeChange: (range: string) => void;
   onAddFormChange: (visible: boolean) => void;
-  onAddHabit: (name: string) => void;
+  onAddHabit: (name: string, activeDays: number[]) => void;
   onUpdateHabit: (id: string, name: string) => void;
+  onUpdateSchedule: (id: string, activeDays: number[]) => void;
   onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
@@ -32,18 +38,27 @@ export default function HabitTerminal({
   onAddFormChange,
   onAddHabit,
   onUpdateHabit,
+  onUpdateSchedule,
   onDeleteHabit,
   onToggleHabit,
 }: HabitTerminalProps) {
   const [newHabitName, setNewHabitName] = useState("");
+  const [newHabitDays, setNewHabitDays] = useState<number[]>(
+    WEEKDAYS.map(({ day }) => day),
+  );
+  const [scheduleError, setScheduleError] = useState(false);
   const today = new Date();
   const todayKey = dateKey(today);
   const monthKey = todayKey.slice(0, 7);
-  const todayCompletions = habits.filter((habit) =>
+  const eligibleToday = habits.filter((habit) =>
+    (!habit.createdAt || habit.createdAt <= todayKey) &&
+    isHabitScheduledOnDateKey(habit, todayKey),
+  );
+  const todayCompletions = eligibleToday.filter((habit) =>
     habit.completedDates.includes(todayKey),
   ).length;
-  const dailyCompletion = habits.length
-    ? Math.round((todayCompletions / habits.length) * 100)
+  const dailyCompletion = eligibleToday.length
+    ? Math.round((todayCompletions / eligibleToday.length) * 100)
     : 0;
   let weeklyCompletions = 0;
   let weeklyHabitDays = 0;
@@ -53,7 +68,9 @@ export default function HabitTerminal({
     date.setDate(today.getDate() - daysAgo);
     const key = dateKey(date);
     const eligibleHabits = habits.filter(
-      (habit) => !habit.createdAt || habit.createdAt <= key,
+      (habit) =>
+        (!habit.createdAt || habit.createdAt <= key) &&
+        isHabitScheduledOnDateKey(habit, key),
     );
 
     weeklyCompletions += eligibleHabits.filter((habit) =>
@@ -68,7 +85,12 @@ export default function HabitTerminal({
   const monthlyCompletions = habits.reduce(
     (total, habit) =>
       total +
-      habit.completedDates.filter((date) => date.startsWith(monthKey)).length,
+      habit.completedDates.filter(
+        (date) =>
+          date.startsWith(monthKey) &&
+          date >= habit.createdAt &&
+          isHabitScheduledOnDateKey(habit, date),
+      ).length,
     0,
   );
 
@@ -76,8 +98,14 @@ export default function HabitTerminal({
     event.preventDefault();
     const name = newHabitName.trim();
     if (!name) return;
-    onAddHabit(name);
+    if (newHabitDays.length === 0) {
+      setScheduleError(true);
+      return;
+    }
+    onAddHabit(name, newHabitDays);
     setNewHabitName("");
+    setNewHabitDays(WEEKDAYS.map(({ day }) => day));
+    setScheduleError(false);
     onAddFormChange(false);
   }
 
@@ -168,6 +196,7 @@ export default function HabitTerminal({
           <HabitList
             habits={habits}
             onUpdateHabit={onUpdateHabit}
+            onUpdateSchedule={onUpdateSchedule}
             onDeleteHabit={onDeleteHabit}
             onToggleHabit={onToggleHabit}
           />
@@ -175,7 +204,7 @@ export default function HabitTerminal({
 
         {showAddForm && (
           <form
-            className="print-hidden mt-2 flex gap-1.5 border border-[#1d3546] bg-[#0c151e] p-1.5"
+            className="print-hidden mt-2 space-y-3 border border-[#1d3546] bg-[#0c151e] p-2"
             onSubmit={handleSubmit}
           >
             <input
@@ -186,19 +215,38 @@ export default function HabitTerminal({
               placeholder="New habit name"
               maxLength={50}
             />
-            <button
-              type="submit"
-              className="cursor-pointer border border-habit-check-border bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]"
-            >
-              Add
-            </button>
-            <button
-              type="button"
-              className="cursor-pointer border border-habit-check-border bg-[#173344] px-3 py-1.75 text-caption text-[#b8d5e1]"
-              onClick={() => onAddFormChange(false)}
-            >
-              Cancel
-            </button>
+            <WeekdaySelector
+              label="CHECK-IN DAYS"
+              selectedDays={newHabitDays}
+              onChange={(days) => {
+                setNewHabitDays(days);
+                setScheduleError(false);
+              }}
+            />
+            {scheduleError && (
+              <p className="m-0 text-caption text-[#d98a84]" role="alert">
+                Choose at least one check-in day.
+              </p>
+            )}
+            <div className="flex justify-end gap-1.5">
+              <button
+                type="submit"
+                className="min-h-10 cursor-pointer border border-habit-check-border bg-[#173344] px-3 text-caption text-[#b8d5e1]"
+              >
+                Add
+              </button>
+              <button
+                type="button"
+                className="min-h-10 cursor-pointer border border-habit-check-border bg-[#173344] px-3 text-caption text-[#b8d5e1]"
+                onClick={() => {
+                  onAddFormChange(false);
+                  setNewHabitDays(WEEKDAYS.map(({ day }) => day));
+                  setScheduleError(false);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         )}
       </div>
