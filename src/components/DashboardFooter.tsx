@@ -7,7 +7,6 @@ import {
   Flame,
   Plus,
   Target,
-  WifiOff,
 } from "lucide-react";
 import type { Habit } from "../features/habits/types/habit";
 import { isHabitArray } from "../features/habits/services/habitStorage";
@@ -54,11 +53,6 @@ export default function DashboardFooter({
       label: "Add Habit",
       icon: Plus,
       onClick: () => onAddFormChange(true),
-    },
-    {
-      label: "100% Offline",
-      icon: WifiOff,
-      onClick: () => onRangeChange("Welcome"),
     },
     {
       label: "Export / Import",
@@ -172,6 +166,7 @@ export default function DashboardFooter({
             <input
               ref={fileInputRef}
               className="hidden"
+              aria-label="Import JSON backup"
               type="file"
               accept=".json,application/json"
               onChange={importHabits}

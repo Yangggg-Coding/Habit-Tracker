@@ -35,3 +35,32 @@
     linear-gradient(90deg, rgba(32, 57, 76, 0.09) 1px, transparent 1px),
     radial-gradient(circle at 48% 34%, #111b28 0, #0b111a 48%, #080d14 100%);
 }
+@media print {
+  body {
+    background: white;
+  }
+
+  .print-hidden,
+  footer {
+    display: none !important;
+  }
+
+  main,
+  main > div,
+  section {
+    overflow: visible !important;
+  }
+
+  main {
+    color: #111 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  main * {
+    color: #111 !important;
+    border-color: #aaa !important;
+    background-color: white !important;
+    box-shadow: none !important;
+  }
+}

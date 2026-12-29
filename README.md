@@ -5,7 +5,8 @@ A habit tracker for your browser, built with React and TypeScript. You need no a
 ## Features
 
 - Add, rename, and remove habits. The app asks you to confirm each removal.
-- Check off days on a monthly grid. Browse past months to fill in missed days.
+- Check off today's habits in Daily or browse months in the monthly grid to fill in missed days.
+- Print the current dashboard view from the Print action.
 - See today's completion rate, your 7-day average, this month's check-ins, and your habit count.
 - Open **Trends** to see streaks, monthly rates, missed check-ins, and your most consistent habit.
 - Export habits to a JSON backup and import a backup to replace your saved habits.
@@ -52,6 +53,8 @@ The app saves habits in `localStorage` under the key `habit-tracker:habits:v1`.
 | --- | --- |
 | `npm run dev` | Start the development server |
 | `npm run build` | Type-check and build separate HTML, CSS, and JavaScript files into `dist/` |
+| `npm test` | Run the automated tests once |
+| `npm run test:watch` | Run tests in watch mode |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
 
@@ -71,5 +74,4 @@ src/
 
 ## Current limitations
 
-- The **Welcome**, **Daily**, **Monthly**, and **Print** tabs currently show the monthly grid.
 - Every habit uses a daily goal.

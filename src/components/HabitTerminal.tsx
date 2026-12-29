@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Habit } from "../features/habits/types/habit";
 import HabitList from "../features/habits/components/HabitList";
 import HabitInsightsView from "../features/habits/components/HabitInsightsView";
+import TodayHabitList from "../features/habits/components/TodayHabitList";
 
 function dateKey(date: Date) {
   const year = date.getFullYear();
@@ -95,11 +96,11 @@ export default function HabitTerminal({
 
       <div className="px-3.25 pb-2.5 pt-2.75">
         <div
-          className="mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-habit-grid"
-          role="tablist"
+          className="print-hidden mb-1.75 flex h-7 items-start gap-0.75 overflow-x-auto border-b border-habit-grid"
+          role="group"
           aria-label="Tracking range"
         >
-          {["Welcome", "Daily", "Monthly", "Trends", "Print"].map((range) => (
+          {["Daily", "Monthly", "Trends"].map((range) => (
             <button
               key={range}
               className={`h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 text-meta ${
@@ -107,12 +108,20 @@ export default function HabitTerminal({
                   ? "bg-habit-control text-[#cedaea]"
                   : "bg-transparent text-habit-muted"
               }`}
+              aria-pressed={activeRange === range}
               onClick={() => onRangeChange(range)}
               type="button"
             >
               {range}
             </button>
           ))}
+          <button
+            className="h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 bg-transparent text-meta text-habit-muted"
+            onClick={() => window.print()}
+            type="button"
+          >
+            Print
+          </button>
         </div>
 
         <div className="grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
@@ -152,6 +161,11 @@ export default function HabitTerminal({
 
         {activeRange === "Trends" ? (
           <HabitInsightsView habits={habits} />
+        ) : activeRange === "Daily" ? (
+          <TodayHabitList
+            habits={habits}
+            onToggleHabit={onToggleHabit}
+          />
         ) : (
           <HabitList
             habits={habits}
@@ -163,7 +177,7 @@ export default function HabitTerminal({
 
         {showAddForm && (
           <form
-            className="mt-2 flex gap-1.5 border border-[#1d3546] bg-[#0c151e] p-1.5"
+            className="print-hidden mt-2 flex gap-1.5 border border-[#1d3546] bg-[#0c151e] p-1.5"
             onSubmit={handleSubmit}
           >
             <input

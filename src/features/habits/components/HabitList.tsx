@@ -50,7 +50,7 @@ export default function HabitList({
 
   return (
     <div className="overflow-x-auto pt-1.75">
-      <div className="mb-1.5 flex min-w-235 items-center justify-end gap-1.5">
+      <div className="print-hidden mb-1.5 flex min-w-235 items-center justify-end gap-1.5">
         <button
           className="cursor-pointer border border-habit-check-border bg-[#173344] px-2 py-1 text-caption text-[#b8d5e1]"
           type="button"
@@ -170,7 +170,7 @@ export default function HabitList({
                   {habit.name}
                 </span>
                 <button
-                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
+                  className="print-hidden grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
                   type="button"
                   title={`Edit ${habit.name}`}
                   aria-label={`Edit ${habit.name}`}
@@ -182,7 +182,7 @@ export default function HabitList({
                   ✎
                 </button>
                 <button
-                  className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-[#d98a84]"
+                  className="print-hidden grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-[#d98a84]"
                   type="button"
                   title={`Remove ${habit.name}`}
                   aria-label={`Remove ${habit.name}`}
