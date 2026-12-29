@@ -53,13 +53,47 @@ describe("useHabits", () => {
     );
     const { result } = renderHook(() => useHabits());
 
-    act(() => result.current.updateHabitSchedule("habit-1", [1, 3, 5]));
+    act(() =>
+      result.current.updateHabitOptions("habit-1", {
+        activeDays: [1, 3, 5],
+        category: "Health",
+        reminderTime: "08:30",
+        weeklyTarget: 2,
+      }),
+    );
 
     expect(result.current.habits[0]).toMatchObject({
       activeDays: [1, 3, 5],
       scheduleStartsAt: getTodayDate(),
+      scheduleHistory: [{ startsAt: getTodayDate(), activeDays: [1, 3, 5] }],
+      category: "Health",
+      reminderTime: "08:30",
+      weeklyTarget: 2,
       completedDates: originalHabit.completedDates,
     });
+  });
+
+  it("replaces a schedule change made earlier the same day", () => {
+    window.localStorage.setItem(
+      "habit-tracker:habits:v1",
+      JSON.stringify([originalHabit]),
+    );
+    const { result } = renderHook(() => useHabits());
+
+    act(() =>
+      result.current.updateHabitOptions("habit-1", {
+        activeDays: [1, 3],
+      }),
+    );
+    act(() =>
+      result.current.updateHabitOptions("habit-1", {
+        activeDays: [5],
+      }),
+    );
+
+    expect(result.current.habits[0].scheduleHistory).toEqual([
+      { startsAt: getTodayDate(), activeDays: [5] },
+    ]);
   });
 
   it("adds a habit with its selected weekdays", () => {
@@ -67,12 +101,39 @@ describe("useHabits", () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(newHabitId);
     const { result } = renderHook(() => useHabits());
 
-    act(() => result.current.addHabit("Walk", [1, 3, 5]));
+    act(() =>
+      result.current.addHabit("Walk", {
+        activeDays: [1, 3, 5],
+        category: "Movement",
+        reminderTime: "07:00",
+        weeklyTarget: 3,
+      }),
+    );
 
     expect(result.current.habits[0]).toMatchObject({
       id: newHabitId,
       name: "Walk",
       activeDays: [1, 3, 5],
+      category: "Movement",
+      reminderTime: "07:00",
+      weeklyTarget: 3,
     });
+  });
+
+  it("archives and restores a habit without removing its check-ins", () => {
+    window.localStorage.setItem(
+      "habit-tracker:habits:v1",
+      JSON.stringify([originalHabit]),
+    );
+    const { result } = renderHook(() => useHabits());
+
+    act(() => result.current.archiveHabit("habit-1"));
+    expect(result.current.habits[0].archivedAt).toBe(getTodayDate());
+
+    act(() => result.current.restoreHabit("habit-1"));
+    expect(result.current.habits[0].archivedAt).toBeUndefined();
+    expect(result.current.habits[0].completedDates).toEqual(
+      originalHabit.completedDates,
+    );
   });
 });

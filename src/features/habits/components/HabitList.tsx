@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
-import type { Habit } from "../types/habit";
+import { Archive, CalendarDays } from "lucide-react";
+import type { Habit, HabitOptions } from "../types/habit";
 import WeekdaySelector from "./WeekdaySelector";
 import {
   getHabitScheduleForDate,
   getHabitScheduleLabel,
   isHabitScheduledOnDateKey,
 } from "../utils/schedule";
+import { requestReminderPermission } from "../services/reminders";
 
 interface HabitListProps {
   habits: Habit[];
   onUpdateHabit: (id: string, name: string) => void;
-  onUpdateSchedule: (id: string, activeDays: number[]) => void;
+  onUpdateOptions: (id: string, options: HabitOptions) => boolean;
+  onArchiveHabit: (id: string) => void;
   onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
@@ -26,7 +28,8 @@ function dateKey(date: Date) {
 export default function HabitList({
   habits,
   onUpdateHabit,
-  onUpdateSchedule,
+  onUpdateOptions,
+  onArchiveHabit,
   onDeleteHabit,
   onToggleHabit,
 }: HabitListProps) {
@@ -34,6 +37,11 @@ export default function HabitList({
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [habitToSchedule, setHabitToSchedule] = useState<Habit | null>(null);
   const [scheduleDays, setScheduleDays] = useState<number[]>([]);
+  const [weeklyTargetText, setWeeklyTargetText] = useState("");
+  const [categoryText, setCategoryText] = useState("");
+  const [reminderTime, setReminderTime] = useState("");
+  const [settingsError, setSettingsError] = useState("");
+  const [settingsNotice, setSettingsNotice] = useState("");
   const [editedName, setEditedName] = useState("");
   const [viewedMonth, setViewedMonth] = useState(() => {
     const now = new Date();
@@ -62,12 +70,62 @@ export default function HabitList({
   function editSchedule(habit: Habit) {
     setHabitToSchedule(habit);
     setScheduleDays(getHabitScheduleForDate(habit, todayKey));
+    setWeeklyTargetText(
+      habit.weeklyTarget === undefined ? "" : String(habit.weeklyTarget),
+    );
+    setCategoryText(habit.category ?? "");
+    setReminderTime(habit.reminderTime ?? "");
+    setSettingsError("");
+    setSettingsNotice("");
   }
 
-  function saveSchedule() {
-    if (!habitToSchedule || scheduleDays.length === 0) return;
+  async function saveSchedule() {
+    if (!habitToSchedule) return;
 
-    onUpdateSchedule(habitToSchedule.id, scheduleDays);
+    if (scheduleDays.length === 0) {
+      setSettingsError("Choose at least one check-in day.");
+      return;
+    }
+
+    const weeklyTarget = weeklyTargetText ? Number(weeklyTargetText) : undefined;
+    if (
+      weeklyTarget !== undefined &&
+      (!Number.isInteger(weeklyTarget) ||
+        weeklyTarget < 1 ||
+        weeklyTarget > scheduleDays.length)
+    ) {
+      setSettingsError("Weekly target must fit within the selected schedule.");
+      return;
+    }
+
+    let notice = "";
+    if (reminderTime) {
+      try {
+        const permission = await requestReminderPermission();
+        if (permission === "unsupported") {
+          notice = "This browser does not support notification reminders.";
+        } else if (permission !== "granted") {
+          notice =
+            "Reminder saved, but notifications are blocked in browser settings.";
+        }
+      } catch {
+        setSettingsError("Could not request notification permission.");
+        return;
+      }
+    }
+
+    const updated = onUpdateOptions(habitToSchedule.id, {
+      activeDays: scheduleDays,
+      weeklyTarget,
+      category: categoryText,
+      reminderTime: reminderTime || undefined,
+    });
+    if (!updated) {
+      setSettingsError("Check the habit options and try again.");
+      return;
+    }
+
+    setSettingsNotice(notice);
     setHabitToSchedule(null);
   }
 
@@ -115,9 +173,15 @@ export default function HabitList({
           &gt;
         </button>
       </div>
+      {settingsNotice && (
+        <p className="mb-2 mt-0 text-caption text-habit-muted" role="status">
+          {settingsNotice}
+        </p>
+      )}
       <div className="hidden overflow-x-auto lg:block">
-        <div className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-habit-grid text-caption tracking-[1.1px] text-habit-dim">
+        <div className="grid h-8.5 min-w-235 grid-cols-[160px_70px_90px_minmax(700px,1fr)] items-center border-b border-habit-grid text-caption tracking-[1.1px] text-habit-dim">
           <div className="pl-1.75">HABIT</div>
+          <div className="pl-1.75">GOAL</div>
           <div className="pl-1.75">SCHEDULE</div>
           <div className="grid grid-cols-1 items-center pr-1">
             <div
@@ -144,7 +208,7 @@ export default function HabitList({
 
         {habits.map((habit) => (
           <div
-            className="grid h-8.5 min-w-235 grid-cols-[170px_70px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
+            className="grid h-8.5 min-w-235 grid-cols-[160px_70px_90px_minmax(700px,1fr)] items-center border-b border-[rgba(23,38,56,0.62)] text-[#bcc8d5]"
             key={habit.id}
           >
             <div className="flex min-w-0 items-center pr-1">
@@ -205,6 +269,15 @@ export default function HabitList({
                   <button
                     className="print-hidden grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
                     type="button"
+                    title={`Archive ${habit.name}`}
+                    aria-label={`Archive ${habit.name}`}
+                    onClick={() => onArchiveHabit(habit.id)}
+                  >
+                    <Archive size={12} aria-hidden="true" />
+                  </button>
+                  <button
+                    className="print-hidden grid h-5 w-5 shrink-0 cursor-pointer place-items-center rounded-xs border border-habit-check-border bg-[#173344] p-0 text-caption text-habit-muted"
+                    type="button"
                     title={`Edit ${habit.name}`}
                     aria-label={`Edit ${habit.name}`}
                     onClick={() => {
@@ -226,6 +299,9 @@ export default function HabitList({
                 </>
               )}
             </div>
+            <span className="truncate pl-1.75 text-caption text-habit-dim">
+              {habit.weeklyTarget ? `${habit.weeklyTarget} / week` : "—"}
+            </span>
             <span
               className="truncate pl-1.75 text-caption tracking-[0.5px] text-habit-dim"
               title={getHabitScheduleLabel(habit, todayKey)}
@@ -340,6 +416,14 @@ export default function HabitList({
                   <button
                     className="print-hidden grid size-10 shrink-0 cursor-pointer place-items-center border border-habit-check-border bg-[#173344] text-habit-muted"
                     type="button"
+                    aria-label={`Archive ${habit.name}`}
+                    onClick={() => onArchiveHabit(habit.id)}
+                  >
+                    <Archive size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    className="print-hidden grid size-10 shrink-0 cursor-pointer place-items-center border border-habit-check-border bg-[#173344] text-habit-muted"
+                    type="button"
                     aria-label={`Edit ${habit.name}`}
                     onClick={() => {
                       setEditingHabitId(habit.id);
@@ -362,6 +446,9 @@ export default function HabitList({
 
             <p className="mb-2 mt-0 text-caption text-habit-dim">
               {getHabitScheduleLabel(habit, todayKey)}
+              {habit.weeklyTarget ? ` · Goal ${habit.weeklyTarget}/week` : ""}
+              {habit.category ? ` · ${habit.category}` : ""}
+              {habit.reminderTime ? ` · Reminder ${habit.reminderTime}` : ""}
             </p>
             <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-habit-dim">
               {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
@@ -434,11 +521,11 @@ export default function HabitList({
               id="habit-schedule-title"
               className="m-0 text-cell text-[#d7e3ed]"
             >
-              Schedule for {habitToSchedule.name}
+              Settings for {habitToSchedule.name}
             </h2>
             <p className="mt-2 text-meta text-habit-muted">
-              This schedule applies starting today; earlier check-ins keep their
-              daily history.
+              Schedule changes start today. Previous check-ins keep their
+              history.
             </p>
             <div className="mt-4">
               <WeekdaySelector
@@ -447,9 +534,57 @@ export default function HabitList({
                 onChange={setScheduleDays}
               />
             </div>
-            {scheduleDays.length === 0 && (
+            <label className="mt-3 flex flex-col gap-1 text-caption text-habit-dim">
+              WEEKLY TARGET
+              <input
+                className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                type="number"
+                aria-label="Weekly target"
+                min={1}
+                max={scheduleDays.length || 1}
+                value={weeklyTargetText}
+                onChange={(event) => {
+                  setWeeklyTargetText(event.target.value);
+                  setSettingsError("");
+                }}
+                placeholder="Optional"
+              />
+            </label>
+            <label className="mt-3 flex flex-col gap-1 text-caption text-habit-dim">
+              CATEGORY
+              <input
+                className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                type="text"
+                aria-label="Habit category"
+                maxLength={50}
+                value={categoryText}
+                onChange={(event) => setCategoryText(event.target.value)}
+                placeholder="Optional"
+              />
+            </label>
+            <label className="mt-3 flex flex-col gap-1 text-caption text-habit-dim">
+              REMINDER TIME
+              <input
+                className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                type="time"
+                aria-label="Reminder time"
+                value={reminderTime}
+                onChange={(event) => setReminderTime(event.target.value)}
+              />
+            </label>
+            {reminderTime && (
+              <p className="mb-0 mt-2 text-caption text-habit-dim">
+                Reminders are delivered while the app is open.
+              </p>
+            )}
+            {settingsError && (
               <p className="mb-0 mt-2 text-caption text-[#d98a84]" role="alert">
-                Choose at least one check-in day.
+                {settingsError}
+              </p>
+            )}
+            {settingsNotice && (
+              <p className="mb-0 mt-2 text-caption text-habit-muted" role="status">
+                {settingsNotice}
               </p>
             )}
             <div className="mt-4 flex justify-end gap-2">
@@ -466,7 +601,7 @@ export default function HabitList({
                 disabled={scheduleDays.length === 0}
                 onClick={saveSchedule}
               >
-                Save schedule
+                Save settings
               </button>
             </div>
           </div>

@@ -48,12 +48,49 @@ describe("habitStorage", () => {
 
   it("validates whole imported habit arrays", () => {
     expect(isHabitArray([sampleHabit])).toBe(true);
+    expect(
+      isHabitArray([
+        {
+          ...sampleHabit,
+          activeDays: [1, 3, 5],
+          weeklyTarget: 2,
+          category: "Study",
+          reminderTime: "08:30",
+          archivedAt: "2024-05-03",
+          scheduleStartsAt: "2024-05-03",
+          scheduleHistory: [
+            { startsAt: "2024-05-03", activeDays: [1, 3, 5] },
+          ],
+        },
+      ]),
+    ).toBe(true);
     expect(isHabitArray([sampleHabit, { id: "invalid" }])).toBe(false);
     expect(
       isHabitArray([{ ...sampleHabit, activeDays: [1, 1, 8] }]),
     ).toBe(false);
     expect(
       isHabitArray([{ ...sampleHabit, scheduleStartsAt: "2024-02-31" }]),
+    ).toBe(false);
+    expect(
+      isHabitArray([
+        { ...sampleHabit, activeDays: [1, 3], weeklyTarget: 3 },
+      ]),
+    ).toBe(false);
+    expect(
+      isHabitArray([{ ...sampleHabit, reminderTime: "25:00" }]),
+    ).toBe(false);
+    expect(
+      isHabitArray([
+        {
+          ...sampleHabit,
+          activeDays: [3],
+          scheduleStartsAt: "2024-05-04",
+          scheduleHistory: [
+            { startsAt: "2024-05-05", activeDays: [3] },
+            { startsAt: "2024-05-05", activeDays: [4] },
+          ],
+        },
+      ]),
     ).toBe(false);
     expect(isHabitArray({})).toBe(false);
   });

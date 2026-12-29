@@ -5,7 +5,10 @@ A habit tracker for your browser, built with React and TypeScript. You need no a
 ## Features
 
 - Add, rename, and remove habits. The app asks you to confirm each removal.
-- Schedule each habit for selected weekdays; existing habits keep their prior daily history when schedules change.
+- Choose optional check-in weekdays and a weekly completion target for each habit. Schedule changes keep prior check-in history.
+- Add optional categories and filter habits by category.
+- Set an optional reminder time for scheduled days. Notifications require browser permission and the app to remain open.
+- Archive habits to remove them from active views without deleting their history; restore or permanently delete them later.
 - Check off today's habits in Daily or browse months in the monthly grid to fill in missed days.
 - On smaller screens, the monthly grid switches to a tap-friendly calendar for each habit.
 - Generate a monthly report with a completion grid, then print it in landscape format.
@@ -30,10 +33,11 @@ Open the local URL shown in your terminal, usually `http://localhost:5173`.
 
 1. Select **Add Habit** under Quick Access.
 2. Enter a name up to 50 characters, then select **Add**.
-3. Choose check-in days when adding a habit. Select a day to mark it complete, or select it again to undo. Future dates are locked and unscheduled days are disabled.
+3. Optionally choose check-in weekdays, a weekly target, a category, and a reminder when adding a habit. Select a scheduled day to mark it complete, or select it again to undo.
 4. Open the **Trends** tab to review your progress.
 5. Open **Print Preview** to choose a month, review its report, and open the browser print dialog.
-6. Use **Export / Import** under Quick Access to download a JSON backup or restore one. Importing replaces your current habits after confirmation.
+6. Use **Archived** to restore an archived habit or permanently delete it.
+7. Use **Export / Import** under Quick Access to download a JSON backup or restore one. Importing replaces your current habits after confirmation.
 
 ## How the app calculates progress
 
@@ -41,12 +45,15 @@ Open the local URL shown in your terminal, usually `http://localhost:5173`.
 - **Best streak:** the longest run of consecutive scheduled check-ins.
 - **Monthly rate:** completed scheduled days divided by eligible scheduled days this month.
 - **Missed check-ins:** unchecked scheduled days since the habit was added, excluding today.
+- **Weekly target:** completed check-ins compared with the optional target for the current Monday-to-Sunday week.
 
 ## Your data
 
 The app saves habits in `localStorage` under the key `habit-tracker:habits:v1`.
 
-- Your habits do not sync across browsers or devices.
+- Habit data stays in this browser profile and does not sync across browsers or devices.
+- After the app loads, tracking and saving continue in the open tab without a network connection. The app files are not cached for offline reloads, so opening or refreshing the app still requires the site to be reachable.
+- Reminder notifications are local browser notifications; the app must remain open, and browsers may throttle background tabs. They cannot wake a closed browser.
 - Clearing your site data deletes your habits.
 - Keep your own JSON backups if you want to move habits between browsers or devices.
 
@@ -77,4 +84,6 @@ src/
 
 ## Current limitations
 
-- Habits support weekday schedules, but not weekly completion targets or reminders.
+- Categories are free-text labels; custom colors and nested categories are not supported.
+- Reminders are not delivered after the app or browser is closed.
+- The app does not yet support cross-device sync or offline reloads.

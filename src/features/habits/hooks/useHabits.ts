@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 
-import type { Habit } from "../types/habit";
+import type { Habit, HabitOptions } from "../types/habit";
 
 import { getHabits, saveHabits } from "../services/habitStorage";
 
 import { getTodayDate } from "../../../utils/date";
-import { normalizeActiveDays, WEEKDAYS } from "../utils/schedule";
+import {
+  getHabitScheduleForDate,
+  getHabitScheduleHistory,
+  normalizeActiveDays,
+  WEEKDAYS,
+} from "../utils/schedule";
 
 export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>(getHabits);
@@ -14,15 +19,29 @@ export function useHabits() {
     saveHabits(habits);
   }, [habits]);
 
-  function addHabit(
-    name: string,
-    activeDays: number[] = WEEKDAYS.map(({ day }) => day),
-  ) {
+  function addHabit(name: string, options?: Partial<HabitOptions>) {
     const trimmedName = name.trim();
+    const activeDays = options?.activeDays ?? WEEKDAYS.map(({ day }) => day);
+    const selectedDays = [...new Set(activeDays)].sort((a, b) => a - b);
+    const weeklyTarget = options?.weeklyTarget;
+    const category = options?.category?.trim();
+    const reminderTime = options?.reminderTime;
 
-    if (!trimmedName) return;
+    if (
+      !trimmedName ||
+      selectedDays.length === 0 ||
+      selectedDays.some((day) => !Number.isInteger(day) || day < 0 || day > 6) ||
+      (weeklyTarget !== undefined &&
+        (!Number.isInteger(weeklyTarget) ||
+          weeklyTarget < 1 ||
+          weeklyTarget > selectedDays.length)) ||
+      (category !== undefined && category.length > 50) ||
+      (reminderTime !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderTime))
+    ) {
+      return false;
+    }
 
-    const schedule = normalizeActiveDays(activeDays);
+    const schedule = normalizeActiveDays(selectedDays);
     const createdAt = getTodayDate();
     const newHabit: Habit = {
       id: crypto.randomUUID(),
@@ -31,9 +50,13 @@ export function useHabits() {
       completedDates: [],
       activeDays: schedule,
       scheduleStartsAt: schedule ? createdAt : undefined,
+      weeklyTarget,
+      category: category || undefined,
+      reminderTime: reminderTime || undefined,
     };
 
     setHabits((currentHabits) => [...currentHabits, newHabit]);
+    return true;
   }
 
   function deleteHabit(id: string) {
@@ -58,20 +81,76 @@ export function useHabits() {
     );
   }
 
-  function updateHabitSchedule(id: string, activeDays: number[]) {
-    if (activeDays.length === 0) return;
+  function updateHabitOptions(id: string, options: HabitOptions) {
+    const activeDays = [...new Set(options.activeDays)].sort((a, b) => a - b);
+    const category = options.category?.trim();
+    if (
+      activeDays.length === 0 ||
+      activeDays.some((day) => !Number.isInteger(day) || day < 0 || day > 6) ||
+      (options.weeklyTarget !== undefined &&
+        (!Number.isInteger(options.weeklyTarget) ||
+          options.weeklyTarget < 1 ||
+          options.weeklyTarget > activeDays.length)) ||
+      (category !== undefined && category.length > 50) ||
+      (options.reminderTime !== undefined &&
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(options.reminderTime))
+    ) {
+      return false;
+    }
 
-    const schedule = [...new Set(activeDays)].sort((a, b) => a - b);
+    const today = getTodayDate();
+    setHabits((currentHabits) =>
+      currentHabits.map((habit) => {
+        if (habit.id !== id) {
+          return habit;
+        }
+
+        const currentDays = getHabitScheduleForDate(habit, today);
+        const scheduleChanged =
+          activeDays.length !== currentDays.length ||
+          activeDays.some((day, index) => day !== currentDays[index]);
+        const scheduleHistory = getHabitScheduleHistory(habit);
+        const latestPeriod = scheduleHistory[scheduleHistory.length - 1];
+        const nextScheduleHistory = scheduleChanged
+          ? latestPeriod?.startsAt === today
+            ? [
+                ...scheduleHistory.slice(0, -1),
+                { startsAt: today, activeDays },
+              ]
+            : [...scheduleHistory, { startsAt: today, activeDays }]
+          : habit.scheduleHistory;
+
+        return {
+          ...habit,
+          activeDays: scheduleChanged ? activeDays : habit.activeDays,
+          scheduleStartsAt: scheduleChanged ? today : habit.scheduleStartsAt,
+          scheduleHistory: nextScheduleHistory,
+          weeklyTarget: options.weeklyTarget,
+          category: category || undefined,
+          reminderTime: options.reminderTime || undefined,
+        };
+      }),
+    );
+    return true;
+  }
+
+  function archiveHabit(id: string) {
     setHabits((currentHabits) =>
       currentHabits.map((habit) =>
-        habit.id === id
-          ? {
-              ...habit,
-              activeDays: schedule,
-              scheduleStartsAt: getTodayDate(),
-            }
-          : habit,
+        habit.id === id ? { ...habit, archivedAt: getTodayDate() } : habit,
       ),
+    );
+  }
+
+  function restoreHabit(id: string) {
+    setHabits((currentHabits) =>
+      currentHabits.map((habit) => {
+        if (habit.id !== id) {
+          return habit;
+        }
+
+        return { ...habit, archivedAt: undefined };
+      }),
     );
   }
 
@@ -98,8 +177,10 @@ export function useHabits() {
     habits,
     addHabit,
     updateHabit,
-    updateHabitSchedule,
+    updateHabitOptions,
     deleteHabit,
+    archiveHabit,
+    restoreHabit,
     replaceHabits,
     toggleHabitCompletion,
   };

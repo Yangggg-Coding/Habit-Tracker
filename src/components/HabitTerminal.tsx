@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { Habit } from "../features/habits/types/habit";
+import type { Habit, HabitOptions } from "../features/habits/types/habit";
+import ArchivedHabitList from "../features/habits/components/ArchivedHabitList";
 import HabitList from "../features/habits/components/HabitList";
 import HabitInsightsView from "../features/habits/components/HabitInsightsView";
 import HabitPrintView from "../features/habits/components/HabitPrintView";
@@ -9,6 +10,7 @@ import {
   isHabitScheduledOnDateKey,
   WEEKDAYS,
 } from "../features/habits/utils/schedule";
+import { requestReminderPermission } from "../features/habits/services/reminders";
 
 function dateKey(date: Date) {
   const year = date.getFullYear();
@@ -19,26 +21,32 @@ function dateKey(date: Date) {
 
 interface HabitTerminalProps {
   habits: Habit[];
+  archivedHabits: Habit[];
   activeRange: string;
   showAddForm: boolean;
   onRangeChange: (range: string) => void;
   onAddFormChange: (visible: boolean) => void;
-  onAddHabit: (name: string, activeDays: number[]) => void;
+  onAddHabit: (name: string, options: HabitOptions) => boolean;
   onUpdateHabit: (id: string, name: string) => void;
-  onUpdateSchedule: (id: string, activeDays: number[]) => void;
+  onUpdateOptions: (id: string, options: HabitOptions) => boolean;
+  onArchiveHabit: (id: string) => void;
+  onRestoreHabit: (id: string) => void;
   onDeleteHabit: (id: string) => void;
   onToggleHabit: (id: string, date?: string) => void;
 }
 
 export default function HabitTerminal({
   habits,
+  archivedHabits,
   activeRange,
   showAddForm,
   onRangeChange,
   onAddFormChange,
   onAddHabit,
   onUpdateHabit,
-  onUpdateSchedule,
+  onUpdateOptions,
+  onArchiveHabit,
+  onRestoreHabit,
   onDeleteHabit,
   onToggleHabit,
 }: HabitTerminalProps) {
@@ -46,11 +54,22 @@ export default function HabitTerminal({
   const [newHabitDays, setNewHabitDays] = useState<number[]>(
     WEEKDAYS.map(({ day }) => day),
   );
-  const [scheduleError, setScheduleError] = useState(false);
+  const [newWeeklyTarget, setNewWeeklyTarget] = useState("");
+  const [newCategory, setNewCategory] = useState("");
+  const [newReminderTime, setNewReminderTime] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [formError, setFormError] = useState("");
+  const [formNotice, setFormNotice] = useState("");
+  const categories = [...new Set(habits.map((habit) => habit.category).filter(
+    (category): category is string => Boolean(category),
+  ))].sort((a, b) => a.localeCompare(b));
+  const visibleHabits = categoryFilter
+    ? habits.filter((habit) => habit.category === categoryFilter)
+    : habits;
   const today = new Date();
   const todayKey = dateKey(today);
   const monthKey = todayKey.slice(0, 7);
-  const eligibleToday = habits.filter((habit) =>
+  const eligibleToday = visibleHabits.filter((habit) =>
     (!habit.createdAt || habit.createdAt <= todayKey) &&
     isHabitScheduledOnDateKey(habit, todayKey),
   );
@@ -67,7 +86,7 @@ export default function HabitTerminal({
     const date = new Date(today);
     date.setDate(today.getDate() - daysAgo);
     const key = dateKey(date);
-    const eligibleHabits = habits.filter(
+    const eligibleHabits = visibleHabits.filter(
       (habit) =>
         (!habit.createdAt || habit.createdAt <= key) &&
         isHabitScheduledOnDateKey(habit, key),
@@ -82,7 +101,7 @@ export default function HabitTerminal({
   const weeklyAverage = weeklyHabitDays
     ? Math.round((weeklyCompletions / weeklyHabitDays) * 100)
     : 0;
-  const monthlyCompletions = habits.reduce(
+  const monthlyCompletions = visibleHabits.reduce(
     (total, habit) =>
       total +
       habit.completedDates.filter(
@@ -94,18 +113,60 @@ export default function HabitTerminal({
     0,
   );
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const name = newHabitName.trim();
     if (!name) return;
     if (newHabitDays.length === 0) {
-      setScheduleError(true);
+      setFormError("Choose at least one check-in day.");
       return;
     }
-    onAddHabit(name, newHabitDays);
+
+    const weeklyTarget = newWeeklyTarget ? Number(newWeeklyTarget) : undefined;
+    if (
+      weeklyTarget !== undefined &&
+      (!Number.isInteger(weeklyTarget) ||
+        weeklyTarget < 1 ||
+        weeklyTarget > newHabitDays.length)
+    ) {
+      setFormError("Weekly target must fit within the selected schedule.");
+      return;
+    }
+
+    let notice = "";
+    if (newReminderTime) {
+      try {
+        const permission = await requestReminderPermission();
+        if (permission === "unsupported") {
+          notice = "This browser does not support notification reminders.";
+        } else if (permission !== "granted") {
+          notice =
+            "Reminder saved, but notifications are blocked in browser settings.";
+        }
+      } catch {
+        setFormError("Could not request notification permission.");
+        return;
+      }
+    }
+
+    const added = onAddHabit(name, {
+      activeDays: newHabitDays,
+      weeklyTarget,
+      category: newCategory,
+      reminderTime: newReminderTime || undefined,
+    });
+    if (!added) {
+      setFormError("Check the habit options and try again.");
+      return;
+    }
+
     setNewHabitName("");
     setNewHabitDays(WEEKDAYS.map(({ day }) => day));
-    setScheduleError(false);
+    setNewWeeklyTarget("");
+    setNewCategory("");
+    setNewReminderTime("");
+    setFormError("");
+    setFormNotice(notice);
     onAddFormChange(false);
   }
 
@@ -129,7 +190,7 @@ export default function HabitTerminal({
           role="group"
           aria-label="Tracking range"
         >
-          {["Daily", "Monthly", "Trends", "Print Preview"].map((range) => (
+          {["Daily", "Monthly", "Trends", "Print Preview", "Archived"].map((range) => (
             <button
               key={range}
               className={`h-6.5 min-w-17 cursor-pointer rounded-t-[5px] border-0 text-meta ${
@@ -146,7 +207,7 @@ export default function HabitTerminal({
           ))}
         </div>
 
-        {activeRange !== "Print Preview" && (
+        {activeRange !== "Print Preview" && activeRange !== "Archived" && (
           <div className="habit-stats grid h-21.5 grid-cols-2 items-start border-b border-habit-grid px-1 pb-1.25 pt-0.75 md:h-15.5 md:grid-cols-4">
             <div className="flex min-w-0 flex-col">
               <small className="mb-1.25 text-caption tracking-[1.2px] text-habit-dim">
@@ -177,32 +238,67 @@ export default function HabitTerminal({
                 ACTIVE HABITS
               </small>
               <strong className="text-stat leading-none tracking-[0.5px] text-habit-cyan">
-                {habits.length}
+                {visibleHabits.length}
               </strong>
             </div>
           </div>
         )}
 
-        {activeRange === "Print Preview" ? (
-          <HabitPrintView habits={habits} />
+        {categories.length > 0 && activeRange !== "Archived" && (
+          <label className="print-hidden mb-2 mt-3 flex items-center gap-2 text-caption text-habit-dim">
+            CATEGORY
+            <select
+              className="min-h-9 border border-habit-check-border bg-[#091018] px-2 text-caption text-[#d7e3ed]"
+              aria-label="Filter habits by category"
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {formNotice && (
+          <p
+            className="print-hidden mb-2 mt-3 text-caption text-habit-muted"
+            role="status"
+          >
+            {formNotice}
+          </p>
+        )}
+
+        {activeRange === "Archived" ? (
+          <ArchivedHabitList
+            habits={archivedHabits}
+            onRestore={onRestoreHabit}
+            onDelete={onDeleteHabit}
+          />
+        ) : activeRange === "Print Preview" ? (
+          <HabitPrintView habits={visibleHabits} />
         ) : activeRange === "Trends" ? (
-          <HabitInsightsView habits={habits} />
+          <HabitInsightsView habits={visibleHabits} />
         ) : activeRange === "Daily" ? (
           <TodayHabitList
-            habits={habits}
+            habits={visibleHabits}
             onToggleHabit={onToggleHabit}
           />
         ) : (
           <HabitList
-            habits={habits}
+            habits={visibleHabits}
             onUpdateHabit={onUpdateHabit}
-            onUpdateSchedule={onUpdateSchedule}
+            onUpdateOptions={onUpdateOptions}
+            onArchiveHabit={onArchiveHabit}
             onDeleteHabit={onDeleteHabit}
             onToggleHabit={onToggleHabit}
           />
         )}
 
-        {showAddForm && (
+        {showAddForm && activeRange !== "Archived" && (
           <form
             className="print-hidden mt-2 space-y-3 border border-[#1d3546] bg-[#0c151e] p-2"
             onSubmit={handleSubmit}
@@ -210,6 +306,7 @@ export default function HabitTerminal({
             <input
               autoFocus
               className="min-w-40 flex-1 rounded-xs border border-habit-check-border bg-[#091018] px-2.5 py-2 text-meta text-[#d7e3ed] outline-none"
+              aria-label="Habit name"
               value={newHabitName}
               onChange={(event) => setNewHabitName(event.target.value)}
               placeholder="New habit name"
@@ -220,12 +317,57 @@ export default function HabitTerminal({
               selectedDays={newHabitDays}
               onChange={(days) => {
                 setNewHabitDays(days);
-                setScheduleError(false);
+                setFormError("");
               }}
             />
-            {scheduleError && (
+            <div className="grid gap-2 sm:grid-cols-3">
+              <label className="flex flex-col gap-1 text-caption text-habit-dim">
+                WEEKLY TARGET
+                <input
+                  className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                  type="number"
+                  aria-label="Weekly target"
+                  min={1}
+                  max={newHabitDays.length || 1}
+                  value={newWeeklyTarget}
+                  onChange={(event) => {
+                    setNewWeeklyTarget(event.target.value);
+                    setFormError("");
+                  }}
+                  placeholder="Optional"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-caption text-habit-dim">
+                CATEGORY
+                <input
+                  className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                  type="text"
+                  aria-label="Habit category"
+                  maxLength={50}
+                  value={newCategory}
+                  onChange={(event) => setNewCategory(event.target.value)}
+                  placeholder="Optional"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-caption text-habit-dim">
+                REMINDER
+                <input
+                  className="min-h-10 border border-habit-check-border bg-[#091018] px-2 text-meta text-[#d7e3ed]"
+                  type="time"
+                  aria-label="Reminder time"
+                  value={newReminderTime}
+                  onChange={(event) => setNewReminderTime(event.target.value)}
+                />
+              </label>
+            </div>
+            {newReminderTime && (
+              <p className="m-0 text-caption text-habit-dim">
+                Notifications can only be delivered while this app is open.
+              </p>
+            )}
+            {formError && (
               <p className="m-0 text-caption text-[#d98a84]" role="alert">
-                Choose at least one check-in day.
+                {formError}
               </p>
             )}
             <div className="flex justify-end gap-1.5">
@@ -241,7 +383,10 @@ export default function HabitTerminal({
                 onClick={() => {
                   onAddFormChange(false);
                   setNewHabitDays(WEEKDAYS.map(({ day }) => day));
-                  setScheduleError(false);
+                  setNewWeeklyTarget("");
+                  setNewCategory("");
+                  setNewReminderTime("");
+                  setFormError("");
                 }}
               >
                 Cancel

@@ -129,6 +129,8 @@ export default function HabitPrintView({ habits }: HabitPrintViewProps) {
             <thead>
               <tr>
                 <th scope="col">HABIT</th>
+                <th scope="col">WEEKLY GOAL</th>
+                <th scope="col">CATEGORY</th>
                 {dates.map((date) => (
                   <th scope="col" key={date.key}>
                     {date.day}
@@ -143,6 +145,12 @@ export default function HabitPrintView({ habits }: HabitPrintViewProps) {
                   <th scope="row" title={row.habit.name}>
                     {row.habit.name}
                   </th>
+                  <td>
+                    {row.habit.weeklyTarget
+                      ? `${row.habit.weeklyTarget}/week`
+                      : "—"}
+                  </td>
+                  <td>{row.habit.category ?? "—"}</td>
                   {dates.map((date) => {
                       const isEligible =
                         date.isPastOrToday &&

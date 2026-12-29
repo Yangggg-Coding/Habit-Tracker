@@ -34,16 +34,17 @@ export default function HabitInsightsView({
       </div>
 
       <div>
-        <div className="mb-2 grid grid-cols-[minmax(0,1fr)_5rem_5rem_5rem] gap-2 border-b border-habit-grid pb-2 text-[10px] tracking-[1px] text-habit-dim sm:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem]">
+        <div className="mb-2 grid grid-cols-[minmax(0,1fr)_4rem_4rem_4.5rem_4.5rem] gap-1 border-b border-habit-grid pb-2 text-[10px] tracking-[0.7px] text-habit-dim sm:grid-cols-[minmax(0,1fr)_5rem_5rem_5.5rem_6rem]">
           <span>HABIT</span>
           <span className="text-right">CURRENT</span>
           <span className="text-right">BEST</span>
+          <span className="text-right">WEEKLY</span>
           <span className="text-right">THIS MONTH</span>
         </div>
         <div className="space-y-1">
           {insights.habits.map((insight) => (
             <div
-              className="grid grid-cols-[minmax(0,1fr)_5rem_5rem_5rem] items-center gap-2 py-2 text-caption text-[#c7d1dc] sm:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem]"
+              className="grid grid-cols-[minmax(0,1fr)_4rem_4rem_4.5rem_4.5rem] items-center gap-1 py-2 text-caption text-[#c7d1dc] sm:grid-cols-[minmax(0,1fr)_5rem_5rem_5.5rem_6rem]"
               key={insight.habit.id}
             >
               <span className="min-w-0 truncate" title={insight.habit.name}>
@@ -56,6 +57,11 @@ export default function HabitInsightsView({
               <span className="text-right text-habit-muted">
                 {insight.longestStreak}{" "}
                 {insight.longestStreak === 1 ? "check-in" : "check-ins"}
+              </span>
+              <span className="text-right text-habit-cyan">
+                {insight.habit.weeklyTarget
+                  ? `${insight.weeklyCompletions}/${insight.habit.weeklyTarget}`
+                  : "—"}
               </span>
               <span className="text-right text-habit-cyan">
                 {insight.monthlyRate}%

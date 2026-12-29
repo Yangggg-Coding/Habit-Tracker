@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
+  Archive,
   CalendarDays,
   ChartNoAxesCombined,
   Download,
@@ -54,6 +55,11 @@ export default function DashboardFooter({
       label: "Print Preview",
       icon: Printer,
       onClick: () => onRangeChange("Print Preview"),
+    },
+    {
+      label: "Archived Habits",
+      icon: Archive,
+      onClick: () => onRangeChange("Archived"),
     },
     {
       label: "Add Habit",

@@ -5,6 +5,7 @@ export interface HabitInsight {
   habit: Habit;
   currentStreak: number;
   longestStreak: number;
+  weeklyCompletions: number;
   monthlyRate: number;
   monthlyCompletions: number;
   monthlyMisses: number;
@@ -132,6 +133,8 @@ export function getHabitInsights(
   if (monthStartNumber === null) {
     throw new Error("Unable to calculate the start of the current month.");
   }
+  const todayWeekday = new Date(todayNumber * 86_400_000).getUTCDay();
+  const weekStartNumber = todayNumber - ((todayWeekday + 6) % 7);
 
   let totalEligibleDays = 0;
   let totalMissedCheckIns = 0;
@@ -173,6 +176,17 @@ export function getHabitInsights(
     const monthlyRate = eligibleDays
       ? Math.round((completions / eligibleDays) * 100)
       : 0;
+    const weeklyCompletions = new Set(
+      habit.completedDates.filter((date) => {
+        const number = dayNumber(date);
+        return (
+          number !== null &&
+          number >= Math.max(weekStartNumber, createdAtNumber ?? weekStartNumber) &&
+          number <= todayNumber &&
+          isScheduledNumber(habit, number)
+        );
+      }),
+    ).size;
     const streaks = getStreaks(habit, todayNumber);
 
     totalEligibleDays += eligibleDays;
@@ -182,6 +196,7 @@ export function getHabitInsights(
     const insight = {
       habit,
       ...streaks,
+      weeklyCompletions,
       monthlyRate,
       monthlyCompletions: completions,
       monthlyMisses: missedCheckIns,

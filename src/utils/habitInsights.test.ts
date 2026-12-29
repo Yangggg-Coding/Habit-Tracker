@@ -93,6 +93,7 @@ describe("getHabitInsights", () => {
       monthlyRate: 75,
       monthlyCompletions: 3,
       monthlyMisses: 1,
+      weeklyCompletions: 1,
     });
   });
 
